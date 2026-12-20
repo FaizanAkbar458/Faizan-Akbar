@@ -2,40 +2,902 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BrightSheet — Kids Worksheet Game</title>
-<meta name="description" content="BrightSheet is an interactive educational worksheet game with 13 activities and 130 unique levels for young children.">
+<meta name="description" content="BrightSheet: 13 interactive educational activities and 130 worksheet levels for young children. Plays right in the browser.">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#fff7e6,#ffe9f3 55%,#e6f4ff);color:#243047;min-height:100vh;display:grid;place-items:center;padding:24px}
-  main{max-width:560px;width:100%;background:#fff;border-radius:28px;padding:40px 32px;text-align:center;box-shadow:0 20px 60px rgba(36,48,71,.14)}
-  .logo{font-size:64px;line-height:1}
-  h1{margin:14px 0 8px;font-size:40px;letter-spacing:-.5px}
-  p{margin:0 auto 10px;max-width:44ch;line-height:1.6;color:#5a6a86}
-  .stats{display:flex;gap:12px;justify-content:center;margin:24px 0;flex-wrap:wrap}
-  .stats div{background:#f4f7ff;border-radius:16px;padding:12px 18px}
-  .stats b{display:block;font-size:22px}
-  .stats span{font-size:13px;color:#5a6a86}
-  a.btn{display:inline-block;background:#ff7a1a;color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:16px 30px;border-radius:999px;box-shadow:0 10px 24px rgba(255,122,26,.35)}
-  a.btn:hover{background:#f06a0d}
-  .note{font-size:13px;margin-top:18px}
-  .src{font-size:13px;margin-top:8px}
-  .src a{color:#3b6fd4}
+:root{--blue:#2563EB;--sky:#0EA5E9;--mint:#10B981;--amber:#F59E0B;--coral:#F43F5E;--purple:#8B5CF6;
+--desk:#F3F6FB;--border:#E2E8F0;--border2:#CBD5E1;--ink:#0F172A;--muted:#64748B;--subtle:#94A3B8;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,"Comic Sans MS",sans-serif;
+color:var(--ink);height:100dvh;overflow:hidden;
+background:radial-gradient(900px 620px at 18% 8%,#DBEAFE 0%,transparent 60%),radial-gradient(800px 600px at 86% 92%,#FFE4E6 0%,transparent 58%),radial-gradient(640px 480px at 84% 10%,#FEF3C7 0%,transparent 55%),linear-gradient(160deg,#EEF4FF,#FDF2F8 58%,#ECFDF5)}
+button{font:inherit;cursor:pointer}
+
+/* ============ Phone frame: the app always lays out at phone width ============ */
+.stage{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px 12px}
+.caption{font-weight:800;font-size:13.5px;color:#64748B;letter-spacing:.2px;text-align:center;flex:none}
+.caption b{color:#0F172A}
+.phone{position:relative;flex:none;width:430px;max-width:100%;height:min(890px,calc(100dvh - 72px));padding:12px;border-radius:58px;
+background:linear-gradient(150deg,#3F4756,#11151D 34%,#232A36 72%,#0B0F16);
+box-shadow:0 40px 80px -18px rgba(15,23,42,.45),0 18px 34px rgba(15,23,42,.28),inset 0 0 0 2px rgba(255,255,255,.14),inset 0 0 0 5px rgba(0,0,0,.55)}
+.phone .sidebtn{position:absolute;width:4px;border-radius:3px;background:linear-gradient(90deg,#0B0F16,#454F60,#0B0F16)}
+.phone .power{right:-3px;top:212px;height:96px}
+.phone .volup{left:-3px;top:196px;height:64px}
+.phone .voldown{left:-3px;top:272px;height:64px}
+.phone .mute{left:-3px;top:148px;height:34px}
+.screen{position:relative;height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:47px;container-type:inline-size;
+background:var(--desk);background-image:radial-gradient(#dbeafe 1.6px,transparent 1.6px),radial-gradient(#ffe4e6 1.6px,transparent 1.6px);
+background-size:44px 44px,44px 44px;background-position:0 0,22px 22px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.22)}
+.statusbar{flex:none;height:48px;display:flex;align-items:center;padding:8px 30px 2px;position:relative;z-index:30;
+font-weight:800;font-size:14.5px;letter-spacing:.1px;user-select:none}
+.statusbar .clock{min-width:64px}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:29px;border-radius:999px;background:#05070B;
+display:flex;align-items:center;justify-content:flex-end;padding-right:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.island i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#3B5B8C 0 22%,#101A2C 55%,#05070B)}
+.statusbar .icons{margin-left:auto;display:flex;align-items:center;gap:7px}
+#scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#scroll::-webkit-scrollbar{display:none}
+.homebar{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:136px;height:5px;border-radius:999px;background:rgba(15,23,42,.82);z-index:60;pointer-events:none}
+#app{padding:4px 12px 42px}
+h1,h2,h3{margin:0;line-height:1.15}
+.muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
+.topbar{display:flex;align-items:center;gap:6px;padding:4px 0 12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:-.4px;background:none;border:0;padding:2px;gap:8px;color:var(--ink)}
+.logo .mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(140deg,var(--amber),var(--coral));display:grid;place-items:center;font-size:20px;box-shadow:0 6px 14px rgba(244,63,94,.3);transform:rotate(-4deg)}
+.logo b span{color:var(--blue)}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--border);border-radius:999px;padding:5px 9px;font-weight:800;font-size:12.5px;white-space:nowrap}
+.iconbtn{width:38px;height:38px;border-radius:12px;flex:none;border:2px solid var(--border);background:#fff;font-size:19px;display:grid;place-items:center}
+.iconbtn:active{transform:scale(.94)}
+.card{background:#fff;border:2px solid var(--border);border-radius:var(--r);box-shadow:0 4px 0 rgba(15,23,42,.05)}
+.btn{border:0;border-radius:16px;padding:14px 16px;font-weight:900;font-size:16px;background:var(--blue);color:#fff;box-shadow:0 5px 0 rgba(15,23,42,.22);transition:transform .06s,box-shadow .06s;min-height:54px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(15,23,42,.22)}
+.btn.green{background:var(--mint)} .btn.amber{background:var(--amber);color:#3a2600} .btn.coral{background:var(--coral)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--border2);box-shadow:0 4px 0 var(--border)}
+.btn:disabled{opacity:.45;cursor:default}
+.hero{text-align:center;padding:32px 18px 26px;border-radius:28px;background:linear-gradient(155deg,#fff 30%,#DBEAFE);border:2px solid #BFDBFE;position:relative;overflow:hidden}
+.hero .float{position:absolute;font-size:24px;opacity:.9;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+.hero h1{font-size:clamp(36px,11cqw,46px);font-weight:900;letter-spacing:-1.2px}
+.hero h1 span{color:var(--blue)}
+.hero p{color:var(--muted);font-weight:700;font-size:17px;line-height:1.5;margin:12px auto 0;max-width:46ch}
+.namebox{max-width:380px;margin:24px auto 0;text-align:left}
+.namebox label{font-weight:800;font-size:14px;color:var(--muted)}
+.textin{width:100%;margin-top:6px;padding:15px 16px;font:inherit;font-weight:800;font-size:18px;border:3px solid var(--border2);border-radius:16px;outline:none;background:#fff}
+.textin:focus{border-color:var(--blue)}
+.statrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stat{background:#fff;border:2px solid var(--border);border-radius:18px;padding:11px 10px;min-width:96px;flex:1}
+.stat b{display:block;font-size:26px;font-weight:900} .stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+.bar{height:16px;background:#E8EEF7;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--sky));transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:14px}
+.act{text-align:left;padding:14px;border-radius:22px;background:#fff;border:2px solid var(--border);border-top:8px solid var(--a);box-shadow:0 4px 0 rgba(15,23,42,.05);display:flex;flex-direction:column;gap:7px;min-height:168px;min-width:0;color:var(--ink)}
+.act:hover{transform:translateY(-2px)} .act:active{transform:scale(.985)}
+.act .ic{font-size:30px;line-height:1;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:var(--al)}
+.act h3{font-size:17.5px;font-weight:900}
+.act p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;font-weight:600;flex:1}
+.act .meta{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}
+.badge{background:var(--al);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.lvl{border-radius:20px;padding:14px 5px 12px;min-width:0;background:#fff;border:3px solid var(--border);text-align:center;color:var(--ink);box-shadow:0 4px 0 rgba(15,23,42,.06)}
+.lvl .n{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;background:var(--a);color:#fff}
+.lvl.locked{opacity:.62} .lvl.locked .n{background:#CBD5E1}
+.lvl.done{border-color:var(--mint);background:#F0FDF7}
+.lvl.next{border-color:var(--a);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.25)}50%{box-shadow:0 0 0 8px rgba(37,99,235,0)}}
+.lvl .st{font-size:17px;letter-spacing:2px;min-height:22px}
+.lvl small{color:var(--muted);font-weight:800}
+.sheet{background:#fff;border:2px solid var(--border);border-radius:26px;padding:16px 11px 20px;box-shadow:0 10px 30px rgba(15,23,42,.07)}
+.sheethead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;border-bottom:3px dashed var(--border);padding-bottom:14px;margin-bottom:16px}
+.sheethead .ic{font-size:30px;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:var(--al);flex:none}
+.sheethead h2{font-size:22px;font-weight:900}
+.prompt{font-weight:800;color:var(--muted);margin-top:3px}
+.keybox{background:#F8FAFC;border:2px dashed var(--border2);border-radius:18px;padding:12px 14px;margin-bottom:18px}
+.keybox .kt{font-weight:900;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.keyitems{display:flex;flex-wrap:wrap;gap:9px}
+.keyitem{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--border);border-radius:14px;padding:6px 12px 6px 8px;font-weight:900;font-size:19px;min-height:48px}
+.keyitem .eq{color:var(--subtle);font-size:15px}
+.palette{position:sticky;bottom:14px;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:2px solid var(--border2);border-radius:20px;padding:10px;margin-top:18px;box-shadow:0 12px 28px rgba(15,23,42,.14)}
+.palette .pt{font-size:12.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 4px 8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tool{min-width:56px;min-height:56px;padding:6px 10px;border-radius:15px;border:3px solid var(--border);background:#fff;font-size:22px;font-weight:900;display:grid;place-items:center;color:var(--ink)}
+.tool.sel{border-color:var(--blue);background:#DBEAFE;transform:scale(1.07)}
+.tool small{font-size:10.5px;color:var(--muted);font-weight:800;line-height:1}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 auto 16px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.block{width:min(52px,12.5cqw);height:min(52px,12.5cqw);border-radius:15px;display:grid;place-items:center;font-size:29px;font-weight:900;border:3px solid rgba(15,23,42,.12);background:#fff}
+.slot{width:min(52px,12.5cqw);height:min(52px,12.5cqw);border-radius:15px;border:3px dashed var(--border2);background:#F8FAFC;font-size:25px;font-weight:900;display:grid;place-items:center;color:var(--ink);padding:0}
+.slot.filled{border-style:solid;border-color:var(--border2);background:#fff}
+.slot.sel{border-color:var(--blue);background:#DBEAFE;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.ok{border-color:var(--mint)!important;background:#D1FAE5!important}
+.bad{border-color:var(--coral)!important;background:#FFE4E6!important;animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.numin{width:76px;height:62px;text-align:center;font:inherit;font-size:26px;font-weight:900;border:3px dashed var(--border2);border-radius:16px;background:#F8FAFC;outline:none;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none}
+.numin:focus{border-color:var(--blue);border-style:solid;background:#fff}
+.cards{display:grid;grid-template-columns:1fr;gap:13px}
+.qcard{border:2px solid var(--border);border-radius:20px;padding:16px 12px;background:#FCFDFF;text-align:center}
+.qcard .qn{font-size:12px;font-weight:900;color:var(--subtle);text-align:left}
+.dice{display:inline-grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:72px;height:72px;padding:9px;border-radius:16px;border:3px solid rgba(15,23,42,.15);vertical-align:middle;box-shadow:0 4px 0 rgba(15,23,42,.12)}
+.dice i{width:13px;height:13px;border-radius:50%;background:#fff;margin:auto;visibility:hidden}
+.dice i.on{visibility:visible}
+.op{font-size:30px;font-weight:900;color:var(--muted);margin:0 7px;vertical-align:middle}
+.dotcircle{position:relative;width:min(340px,100%);aspect-ratio:1;margin:4px auto 18px;border:4px solid var(--border2);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F1F5F9)}
+.cdot{position:absolute;border-radius:50%;border:2px solid rgba(15,23,42,.18);transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}
+.cdot.counted{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.countgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.countitem{display:flex;align-items:center;gap:7px;border:2px solid var(--border);border-radius:17px;padding:7px 8px;min-width:0;background:#fff}
+.countitem .sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(15,23,42,.15);flex:none}
+.countitem b{flex:1;font-size:13px;line-height:1.2}
+.countitem .numin{width:56px;height:50px;font-size:22px;flex:none}
+.board{display:grid;gap:6px;margin:0 auto;width:min(344px,100%)}
+.sq{aspect-ratio:1;border-radius:14px;background:#F1F5F9;border:2px solid var(--border);display:grid;place-items:center;font-size:clamp(22px,7.5cqw,34px);position:relative;padding:0}
+.sq.obs{background:#E2E8F0} .sq.goal{background:#FEF3C7;border-color:var(--amber)}
+.sq.path{background:#DBEAFE;border-color:#93C5FD} .sq.hintcell{box-shadow:inset 0 0 0 3px var(--sky)}
+.sq .robot{transition:transform .25s;display:block}
+.codestrip{display:flex;flex-wrap:wrap;gap:6px;min-height:62px;border:3px dashed var(--border2);border-radius:17px;padding:9px;background:#F8FAFC;align-items:center}
+.codestrip .step{width:46px;height:46px;border-radius:13px;background:var(--sky);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;position:relative}
+.codestrip .step small{position:absolute;top:-7px;left:-5px;background:var(--ink);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px}
+.codestrip .step.now{background:var(--amber);color:#3a2600;transform:scale(1.14)}
+.dirpad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,62px);gap:7px;justify-content:center;margin:14px auto}
+.dirpad button{border-radius:16px;border:0;background:var(--blue);color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 0 rgba(15,23,42,.25)}
+.dirpad button:active{transform:translateY(3px);box-shadow:none}
+.dotgrid{display:grid;gap:6px;margin:0 auto;width:100%}
+.gdot{aspect-ratio:1;border-radius:16px;border:2px solid var(--border);background:#FCFDFF;padding:3px;display:grid;place-items:center;position:relative;min-height:48px}
+.gdot .d{width:76%;height:76%;border-radius:50%;border:2px solid rgba(15,23,42,.15);display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(17px,5.5cqw,26px);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gdot svg{position:absolute;inset:2%;width:96%;height:96%;pointer-events:none}
+.objbox{position:relative;height:172px;border:2px solid var(--border);border-radius:16px;background:#FCFDFF;margin:8px 0 12px;overflow:hidden}
+.obj{position:absolute;transform:translate(-50%,-50%);background:none;border:0;font-size:29px;padding:2px;line-height:1}
+.obj.counted{filter:drop-shadow(0 0 0 var(--ink));background:#DBEAFE;border-radius:50%;box-shadow:0 0 0 3px var(--blue)}
+.bond{position:relative;height:196px}
+.bond svg{position:absolute;inset:0;width:100%;height:100%}
+.bnode{position:absolute;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff;transform:translate(-50%,-50%);border:3px solid rgba(15,23,42,.15)}
+.bond .numin{position:absolute;width:74px;height:74px;border-radius:50%;transform:translate(-50%,-50%);font-size:28px}
+.frac{font-size:26px;font-weight:900;display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;vertical-align:middle}
+.frac i{width:34px;border-top:4px solid var(--ink);margin:2px 0}
+.part{cursor:pointer}
+.part:hover{opacity:.82}
+.ccircle{width:min(54px,12.8cqw);height:min(54px,12.8cqw);border-radius:50%;border:4px solid var(--border2);background:#fff;font-size:24px;font-weight:900;display:grid;place-items:center;color:var(--ink)}
+.tracewrap{border:2px solid var(--border);border-radius:20px;padding:14px;background:#FCFDFF}
+canvas.trace{width:100%;max-width:400px;aspect-ratio:1;display:block;margin:8px auto;background:#fff;border:3px dashed var(--border2);border-radius:18px;touch-action:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.actions .btn{flex:1;min-width:132px}
+.msg{border-radius:16px;padding:14px 16px;font-weight:800;margin-top:16px;line-height:1.5}
+.msg.err{background:#FFE4E6;color:#881337} .msg.info{background:#DBEAFE;color:#1E3A8A} .msg.good{background:#D1FAE5;color:#064E3B}
+.overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:50;padding:58px 16px 26px}
+.modal{background:#fff;border-radius:28px;padding:30px 24px;max-width:460px;width:100%;text-align:center;position:relative;overflow:hidden;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.modal .big{font-size:74px;line-height:1}
+.stars{font-size:46px;letter-spacing:8px;margin:8px 0}
+.confetti{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(720deg)}}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 5px;border-bottom:2px solid var(--border)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.pinpad{display:grid;grid-template-columns:repeat(3,74px);gap:9px;justify-content:center;margin:16px auto}
+.pinpad button{height:64px;border-radius:16px;border:2px solid var(--border);background:#fff;font-size:24px;font-weight:900}
+.pindots{font-size:30px;letter-spacing:12px;min-height:40px}
+footer{text-align:center;color:var(--subtle);font-weight:700;font-size:13px;margin-top:28px}
+/* A real phone already has a frame: fill its screen instead of drawing another one */
+@media(max-width:560px){
+ .stage{padding:0;gap:0}
+ .caption,.phone .sidebtn,.statusbar,.homebar{display:none}
+ .phone{width:100%;height:100dvh;padding:0;border-radius:0;background:none;box-shadow:none}
+ .screen{border-radius:0;box-shadow:none}
+ .overlay{padding:16px}
+ #app{padding-top:10px}}
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">📚</div>
-  <h1>BrightSheet</h1>
-  <p>An interactive educational worksheet game for young children — tracing, maths, patterns, coding and more, all in one colourful Android app.</p>
-  <div class="stats">
-    <div><b>13</b><span>activities</span></div>
-    <div><b>130</b><span>unique levels</span></div>
-    <div><b>Free</b><span>Android APK</span></div>
+<div class="stage">
+ <div class="phone">
+  <span class="sidebtn mute"></span><span class="sidebtn volup"></span><span class="sidebtn voldown"></span><span class="sidebtn power"></span>
+  <div class="screen" id="screen">
+   <div class="statusbar" aria-hidden="true"><span class="clock" id="clock">9:41</span>
+    <span class="island"><i></i></span><span class="icons"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><g fill="#0F172A"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></g></svg><svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><g fill="none" stroke="#0F172A" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7.2a6 6 0 0 1 8 0"/></g><circle cx="8" cy="10.2" r="1.6" fill="#0F172A"/></svg><svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true"><rect x=".7" y=".7" width="21" height="11.6" rx="3.6" fill="none" stroke="rgba(15,23,42,.4)"/><rect x="2.4" y="2.4" width="15.5" height="8.2" rx="2" fill="#0F172A"/><path d="M24.2 4.4v4.2a2.2 2.2 0 0 0 0-4.2z" fill="rgba(15,23,42,.4)"/></svg></span></div>
+   <div id="scroll"><div id="app"></div></div>
+   <span class="homebar"></span>
   </div>
-  <a class="btn" href="https://github.com/FaizanAkbar458/Faizan-Akbar/releases/download/v1.0/BrightSheet.apk">⬇ Download BrightSheet for Android</a>
-  <p class="note">After downloading, open the APK on your phone and allow installs from your browser if Android asks. If the download says “not found”, the app is still building on GitHub — try again in a few minutes.</p>
-  <p class="src"><a href="https://github.com/FaizanAkbar458/Faizan-Akbar">View the project on GitHub</a></p>
-</main>
+ </div>
+ <p class="caption">☀️ <b>BrightSheet</b> · 13 activities · 130 levels · plays right in your browser</p>
+</div>
+<script>
+"use strict";
+/* ============ LOGIC START (pure: no DOM, tested in Node) ============ */
+const EDU=[
+ {id:"red",label:"Red",c:"#EF4444",t:"#fff"},{id:"blue",label:"Blue",c:"#2563EB",t:"#fff"},
+ {id:"green",label:"Green",c:"#16A34A",t:"#fff"},{id:"yellow",label:"Yellow",c:"#FACC15",t:"#1E293B"},
+ {id:"purple",label:"Purple",c:"#8B5CF6",t:"#fff"},{id:"orange",label:"Orange",c:"#F97316",t:"#fff"},
+ {id:"pink",label:"Pink",c:"#EC4899",t:"#fff"},{id:"cyan",label:"Cyan",c:"#06B6D4",t:"#fff"},
+ {id:"brown",label:"Brown",c:"#92400E",t:"#fff"},{id:"lime",label:"Lime",c:"#84CC16",t:"#1E293B"}];
+const edu=id=>EDU.find(e=>e.id===id);
+const ACTIVITIES=[
+ {id:"SYMBOL_ALPHA",n:1,icon:"🔤",title:"Symbol to Alphabet",short:"Secret Words",desc:"Decode symbols into alphabet letters using the key.",prompt:"Use the keys, write the secret words!",a:"#2563EB",al:"#DBEAFE",hint:"Look at one symbol at a time. Find that same symbol in the key box at the top — the letter beside it is the answer!"},
+ {id:"COLOR_DOT_COUNT",n:2,icon:"🟣",title:"Color Dot Counting",short:"Color Dots",desc:"Count how many dots of each color are in the circle.",prompt:"Count each colored dot and write the number!",a:"#10B981",al:"#D1FAE5",hint:"Tap each dot as you count it. Counted dots get a dark ring, so you will not count the same dot twice."},
+ {id:"DICE_ADDITION",n:3,icon:"🎲",title:"Dice Addition",short:"Dice Math",desc:"Count the dots on both dice and add them together.",prompt:"Count the dots and write the answers!",a:"#F43F5E",al:"#FFE4E6",hint:"Count the bigger dice first, then keep counting on from there. Five and three more makes eight!"},
+ {id:"ARROW_COLOR_PATTERN",n:4,icon:"🧭",title:"Arrow & Color Patterns",short:"Arrow Code",desc:"Match colored blocks to their arrow directions.",prompt:"Match each colored block to its arrow direction!",a:"#8B5CF6",al:"#EDE9FE",hint:"Each colour always means the same arrow. Check the key box, then tap the empty box under a block and pick its arrow."},
+ {id:"ROBOT_GRID",n:5,icon:"🤖",title:"Robot Path Coding",short:"Robot Path",desc:"Build an arrow code to guide the robot to the star.",prompt:"Help the robot reach the star. Write the arrow code!",a:"#0EA5E9",al:"#E0F2FE",hint:"Plan the whole trip with your finger first, going around the rocks. Press Run to watch the robot follow your code."},
+ {id:"COLOR_SYMBOL_CODE",n:6,icon:"✏️",title:"Color to Symbol Coding",short:"Symbol Code",desc:"Match each colored square to its line symbol.",prompt:"Use the color key to write the matching symbols!",a:"#F59E0B",al:"#FEF3C7",hint:"Every colour has its own line symbol in the key box. Find the colour, then copy its symbol into the box below."},
+ {id:"NUMBER_BONDS",n:7,icon:"🔗",title:"Number Bonds",short:"Number Bonds",desc:"Find the missing number to complete each number bond.",prompt:"Find the missing number in each bond.",a:"#F43F5E",al:"#FFE4E6",hint:"The two bottom circles always add up to the top circle. Count on from the number you can see until you reach the total."},
+ {id:"SHAPE_COLOR_MARK",n:8,icon:"🖍️",title:"Shape & Color Marking",short:"Mark Dots",desc:"Stamp the matching line or frame marker on colored dots.",prompt:"Tap a marker tool and mark every matching colored dot!",a:"#2563EB",al:"#DBEAFE",hint:"Pick one marker tool, then stamp every dot of that colour before you move on. Colours that are not in the key stay empty."},
+ {id:"OBJECT_COUNT",n:9,icon:"🍎",title:"Object Counting",short:"Count Objects",desc:"Count the stars, hearts, suns, apples, flowers, and moons.",prompt:"Count the objects in each box. Write the number!",a:"#F59E0B",al:"#FEF3C7",hint:"Tap each object as you count it — counted ones turn blue, so none of them can hide from you."},
+ {id:"SHAPE_COLOR_RECOG",n:10,icon:"🔷",title:"Shape & Color Match",short:"Shape Match",desc:"Draw the matching geometric shape around each colored dot.",prompt:"Select a shape and place it on every matching colored dot!",a:"#10B981",al:"#D1FAE5",hint:"Choose one shape tool and visit every dot of its colour. Dots whose colour is not in the key do not get a shape."},
+ {id:"FRACTIONS",n:11,icon:"🍕",title:"Fractions Coloring",short:"Fractions",desc:"Color the exact number of equal parts for each fraction.",prompt:"Color the correct fraction of each shape!",a:"#8B5CF6",al:"#EDE9FE",hint:"The bottom number tells you how many equal parts there are. The top number is how many of them you colour in."},
+ {id:"NUMBER_COLOR_CODE",n:12,icon:"🎨",title:"Number to Color Code",short:"Color Code",desc:"Color the circles using the number-to-color key.",prompt:"Use the number key to color each circle row!",a:"#0EA5E9",al:"#E0F2FE",hint:"Pick a colour from the paint pots, then tap every circle with that number. One colour at a time is easiest."},
+ {id:"FINGER_TRACING",n:13,icon:"👆",title:"Finger Tracing",short:"Tracing",desc:"Trace letters, numbers, shapes, and lines with your finger.",prompt:"Follow the dotted path from Start to Finish!",a:"#10B981",al:"#D1FAE5",hint:"Start on the green dot and go slowly, keeping your finger or mouse right on the dotted line."}];
+const LEVELS=10;
+function rngFor(seed){let s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function makeRng(actN,level,salt){const r=rngFor((actN*1000003)^(level*9176)^((salt||0)*2654435761)^0x9e3779b9);
+ const o={next:r,int:(a,b)=>a+Math.floor(r()*(b-a+1)),pick:a=>a[Math.floor(r()*a.length)],
+ shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+ take:(a,n)=>o.shuffle(a).slice(0,n)};return o}
+const band=(l,a,b,c,d,e)=>l<=2?a:l<=4?b:l<=6?c:l<=8?d:e;
+const SYMBOLS=[["star","★"],["heart","♥"],["triangle","▲"],["square","■"],["circle","●"],["diamond","◆"],["moon","☾"],["plus","✚"],["hexagon","⬢"],["pentagon","⬟"]];
+const LINES=[["h","—","Line across"],["v","|","Line down"],["slash","/","Slant up"],["back","\\","Slant down"],["dh","═","Double across"],["dv","║","Double down"],["plus","+","Plus"],["x","✕","Cross"],["sqf","□","Square frame"],["cf","○","Circle frame"]];
+const DIRS={UP:[0,-1,"⬆","Up"],UP_RIGHT:[1,-1,"⬈","Up-Right"],RIGHT:[1,0,"➡","Right"],DOWN_RIGHT:[1,1,"⬊","Down-Right"],DOWN:[0,1,"⬇","Down"],DOWN_LEFT:[-1,1,"⬋","Down-Left"],LEFT:[-1,0,"⬅","Left"],UP_LEFT:[-1,-1,"⬉","Up-Left"]};
+const GEO=[["tri","Triangle"],["itri","Upside-down triangle"],["circ","Circle"],["shield","Shield"],["house","House pentagon"],["dia","Diamond"],["hex","Hexagon"]];
+const OBJECTS=[["star","Stars","⭐"],["heart","Hearts","❤️"],["sun","Suns","☀️"],["apple","Apples","🍎"],["flower","Flowers","🌸"],["moon","Moons","🌙"]];
+const WORDS={3:"CAT DOG SUN HAT BAT CUP PEN MAP BUS CAR BED BOX FOX BUG PIG COW ANT BEE OWL NET RED TOP POT JAR KEY FAN PAN LOG MUG RUG JET VAN TOY BOY FIN PIN TEN SIX TWO ICE NUT GEM WEB ZOO SKY SEA EAR EYE ARM".split(" "),
+4:"STAR MOON TREE BIRD FISH FROG DUCK BEAR LION WOLF CAKE MILK BOOK DESK LAMP DOOR WALL ROOF RAIN SNOW WIND FIRE LEAF SEED ROSE LILY BOAT SHIP BIKE KITE BALL DOLL DRUM BELL RING KING BLUE GOLD PINK FAST JUMP PLAY SING READ DRAW HAND FOOT NOSE FACE".split(" "),
+5:"APPLE GRAPE LEMON MANGO PEACH BERRY MELON CHAIR TABLE CLOCK HOUSE TRAIN PLANE TRUCK CLOUD STORM EARTH RIVER BEACH OCEAN TIGER ZEBRA HORSE SHEEP MOUSE WHALE SHARK SNAKE EAGLE ROBIN MUSIC PIANO PAINT BRUSH CHALK PAPER SMILE HAPPY BRAVE SMART HEART GREEN WHITE BLACK LIGHT NIGHT MAGIC SPACE ROBOT CROWN".split(" "),
+6:"PLANET ROCKET GALAXY CASTLE DRAGON GARDEN FLOWER FOREST JUNGLE ISLAND BANANA ORANGE CHERRY CARROT TOMATO POTATO COOKIE MUFFIN PENCIL ERASER SCHOOL FRIEND FAMILY ANIMAL MONKEY RABBIT TURTLE PARROT PIGEON DONKEY SUMMER WINTER SPRING AUTUMN YELLOW PURPLE SILVER GOLDEN BRIGHT PUZZLE CIRCLE SQUARE BRIDGE STREAM MEADOW VALLEY CANYON DESERT WINDOW BASKET".split(" ")};
+function packCircle(r,n){const pts=[],md=n<=15?.30:n<=28?.235:n<=42?.185:.155;
+ for(let i=0;i<n;i++){let best=null;
+  for(let t=0;t<400;t++){const rad=.84*Math.sqrt(r.next()),th=r.next()*6.2832,x=rad*Math.cos(th),y=rad*Math.sin(th);
+   const d=pts.length?Math.min(...pts.map(p=>Math.hypot(x-p[0],y-p[1]))):9;
+   if(!best||d>best[2])best=[x,y,d]; if(d>=md)break}
+  pts.push([best[0],best[1]])}return pts}
+function packBox(r,n){const pts=[],md=n<=5?.30:n<=10?.23:n<=15?.19:.16;
+ for(let i=0;i<n;i++){let best=null;
+  for(let t=0;t<400;t++){const x=.11+r.next()*.78,y=.14+r.next()*.72;
+   const d=pts.length?Math.min(...pts.map(p=>Math.hypot(x-p[0],(y-p[1])*.8))):9;
+   if(!best||d>best[2])best=[x,y,d]; if(d>=md)break}
+  pts.push([best[0],best[1]])}return pts}
+function bfs(g,start,goal,obs){const key=(r,c)=>r*g+c,prev=new Map(),q=[start],seen=new Set([key(...start)]);
+ const D=[["UP",-1,0],["DOWN",1,0],["LEFT",0,-1],["RIGHT",0,1]];
+ while(q.length){const cur=q.shift();if(cur[0]===goal[0]&&cur[1]===goal[1])break;
+  for(const[dn,dr,dc]of D){const nr=cur[0]+dr,nc=cur[1]+dc;
+   if(nr<0||nc<0||nr>=g||nc>=g||obs.has(key(nr,nc))||seen.has(key(nr,nc)))continue;
+   seen.add(key(nr,nc));prev.set(key(nr,nc),[cur,dn]);q.push([nr,nc])}}
+ if(!seen.has(key(...goal)))return null;
+ const path=[];let cur=goal;while(!(cur[0]===start[0]&&cur[1]===start[1])){const[p,dn]=prev.get(key(...cur));path.unshift(dn);cur=p}
+ return path}
+function parseStrokes(s){return s.split(";").map(st=>st.trim().split(" ").map(p=>p.split(",").map(v=>+v/10)))}
+function arc(cx,cy,rx,ry,a0,sweep,n){n=n||20;const o=[];for(let i=0;i<=n;i++){const a=(a0+sweep*i/n)*Math.PI/180;o.push([+(cx+rx*Math.cos(a)).toFixed(3),+(cy+ry*Math.sin(a)).toFixed(3)])}return o}
+function poly(n,r,rot){const o=[];for(let i=0;i<=n;i++){const a=((rot||-90)+360*i/n)*Math.PI/180;o.push([+(.5+r*Math.cos(a)).toFixed(3),+(.5+r*Math.sin(a)).toFixed(3)])}return o}
+const TRACES=(()=>{
+ const T=[],add=(id,cat,title,strokes)=>T.push({id,cat,title,strokes:typeof strokes==="string"?parseStrokes(strokes):strokes});
+ add("L_H","Line","Straight Line","1.5,5 8.5,5");add("L_V","Line","Vertical Line","5,1.5 5,8.5");
+ add("L_D1","Line","Slant Up","1.8,8 8.2,2");add("L_D2","Line","Slant Down","1.8,2 8.2,8");
+ add("L_ARC","Line","Rainbow Arch",[arc(.5,.68,.35,.38,180,180)]);
+ add("L_UARC","Line","Smile Curve",[arc(.5,.32,.35,.38,180,-180)]);
+ add("L_ZIG","Line","Zigzag Path","1.2,6.8 3.7,3.2 6.2,6.8 8.8,3.2");
+ add("L_PEAK","Line","Mountain Peaks","1,7.2 2.6,2.8 4.2,7.2 5.8,2.8 7.4,7.2 9,2.8");
+ add("L_WAVE","Line","Ocean Wave",[Array.from({length:33},(_,i)=>[+(.08+.84*i/32).toFixed(3),+(.5-.2*Math.sin(i/32*6.2832*2)).toFixed(3)])]);
+ add("L_STEP","Line","Stair Steps","1,8 3,8 3,6 5,6 5,4 7,4 7,2 9,2");
+ add("L_SPIRAL","Line","Snail Spiral",[Array.from({length:49},(_,i)=>{const a=i/48*6.2832*2.2,r=.38*(1-i/60);return [+(.5+r*Math.cos(a)).toFixed(3),+(.5+r*Math.sin(a)).toFixed(3)]})]);
+ add("L_CASTLE","Line","Castle Wall","1,8 1,3 3,3 3,5.5 5,5.5 5,3 7,3 7,5.5 9,5.5 9,8");
+ add("S_CIRCLE","Shape","Circle",[arc(.5,.5,.32,.32,-90,360,36)]);
+ add("S_SQUARE","Shape","Square","2.4,2.4 7.6,2.4 7.6,7.6 2.4,7.6 2.4,2.4");
+ add("S_RECT","Shape","Rectangle","1.6,3 8.4,3 8.4,7 1.6,7 1.6,3");
+ add("S_TRI","Shape","Triangle","5,2 8,7.6 2,7.6 5,2");
+ add("S_DIAMOND","Shape","Diamond","5,1.8 7.8,5 5,8.2 2.2,5 5,1.8");
+ add("S_OVAL","Shape","Oval",[arc(.5,.5,.37,.23,-90,360,36)]);
+ add("S_PENT","Shape","Pentagon",[poly(5,.34)]);add("S_HEX","Shape","Hexagon",[poly(6,.34)]);
+ add("S_STAR","Shape","Star",[(()=>{const o=[];for(let i=0;i<=10;i++){const a=(-90+36*i)*Math.PI/180,r=i%2?.16:.37;o.push([+(.5+r*Math.cos(a)).toFixed(3),+(.5+r*Math.sin(a)).toFixed(3)])}return o})()]);
+ add("S_HEART","Shape","Heart","5,8.2 2.2,5.4 2,3.2 3.4,2.2 5,3.4 6.6,2.2 8,3.2 7.8,5.4 5,8.2");
+ const D={"0":[arc(.5,.5,.23,.31,-90,360,32)],"1":"3.8,3 5.2,2 5.2,8;3.6,8 6.8,8",
+ "2":[arc(.5,.34,.19,.15,180,210,18).concat([[.3,.8],[.72,.8]])],
+ "3":[arc(.47,.35,.19,.15,210,245,16).concat(arc(.47,.65,.2,.16,270,245,16))],
+ "4":"6,2 3,5.8 7.4,5.8;6,2 6,8",
+ "5":[[[.68,.2],[.34,.2],[.34,.46]].concat(arc(.47,.63,.21,.18,225,255,18))],
+ "6":[arc(.56,.32,.18,.13,-20,-160,12).concat([[.32,.6]]).concat(arc(.5,.64,.19,.17,180,360,26))],
+ "7":"3,2.2 7.2,2.2 4.2,8","8":[arc(.5,.35,.17,.15,-90,360,26),arc(.5,.66,.19,.16,-90,360,26)],
+ "9":[arc(.5,.36,.19,.17,-90,360,28),[[.69,.36],[.69,.8]]]};
+ Object.keys(D).forEach(d=>add("N_"+d,"Number","Number "+d,D[d]));
+ [10,12,15,18,20,24,25,30,35,40,42,50,55,60,64,70,75,80,88,90,99].forEach(n=>{
+  const shift=(strokes,dx)=>strokes.map(s=>s.map(p=>[+(p[0]*.46+dx).toFixed(3),p[1]]));
+  const a=typeof D[String(n)[0]]==="string"?parseStrokes(D[String(n)[0]]):D[String(n)[0]];
+  const b=typeof D[String(n)[1]]==="string"?parseStrokes(D[String(n)[1]]):D[String(n)[1]];
+  add("N_"+n,"Number","Number "+n,shift(a,.03).concat(shift(b,.51)))});
+ const L={A:"5,1.8 2.4,8;5,1.8 7.6,8;3.4,5.6 6.6,5.6",B:"3.2,2 3.2,8;3.2,2 5.8,2 6.9,3.4 5.8,4.8 3.2,4.8;3.2,4.8 6,4.8 7.1,6.4 6,8 3.2,8",
+ C:[arc(.55,.5,.27,.31,-45,-270,26)],D:"3.2,2 3.2,8;3.2,2 5.4,2 7.2,3.6 7.2,6.4 5.4,8 3.2,8",
+ E:"6.8,2 3.4,2 3.4,8 6.8,8;3.4,5 6.2,5",F:"6.8,2 3.4,2 3.4,8;3.4,5 6.2,5",
+ G:[arc(.53,.5,.27,.31,-45,-285,28).concat([[.75,.55],[.54,.55]])],
+ H:"3,2 3,8;7,2 7,8;3,5 7,5",I:"5,2 5,8;3.4,2 6.6,2;3.4,8 6.6,8",
+ J:"6.6,2 6.6,6.4 5.6,7.8 3.8,7.8 2.8,6.6",K:"3.2,2 3.2,8;6.8,2 3.2,5.2 6.8,8",
+ L:"3.4,2 3.4,8 6.8,8",M:"2.2,8 2.8,2 5,5.6 7.2,2 7.8,8",N:"2.8,8 2.8,2 7.2,8 7.2,2",
+ O:[arc(.5,.5,.27,.31,-90,360,34)],P:"3.4,8 3.4,2 5.8,2 7,3.6 5.8,5.2 3.4,5.2",
+ Q:[arc(.5,.48,.27,.3,-90,360,34),[[.58,.66],[.78,.84]]],
+ R:"3.4,8 3.4,2 5.8,2 7,3.5 5.8,5 3.4,5;5.2,5 7,8",
+ S:[arc(.5,.35,.19,.15,-20,-225,16).concat(arc(.5,.65,.19,.16,-90,235,16))],
+ T:"2.4,2 7.6,2;5,2 5,8",U:"2.8,2 2.8,6 3.8,7.8 6.2,7.8 7.2,6 7.2,2",
+ V:"2.4,2 5,8 7.6,2",W:"1.8,2 3.4,8 5,4.4 6.6,8 8.2,2",X:"2.6,2 7.4,8;7.4,2 2.6,8",
+ Y:"2.6,2 5,5 7.4,2;5,5 5,8",Z:"2.6,2 7.4,2 2.6,8 7.4,8"};
+ Object.keys(L).forEach(k=>add("A_U_"+k,"Alphabet","Letter "+k,L[k]));
+ const W={a:[arc(.46,.58,.18,.2,-90,360,26),[[.64,.38],[.64,.78]]],
+ b:[[[.34,.18],[.34,.78]],arc(.53,.58,.18,.2,-90,360,26)],c:[arc(.54,.57,.2,.22,-45,-270,24)],
+ d:[arc(.47,.58,.18,.2,-90,360,26),[[.65,.18],[.65,.78]]],
+ e:"3.2,5.6 6.8,5.6 6.6,4.2 5,3.6 3.4,4.4 3.2,6.4 4.6,7.8 6.6,7.2",
+ h:"3.4,1.8 3.4,7.8;3.4,5.4 4.6,4.2 6.2,4.4 6.6,5.6 6.6,7.8",i:"5,4.2 5,7.8;5,2.4 5.1,2.4",
+ l:"5,2 5,7.8",m:"2.2,7.8 2.2,4.2;2.2,5.4 3.6,4.2 5,5.2 5,7.8;5,5.4 6.4,4.2 7.8,5.2 7.8,7.8",
+ n:"3.2,7.8 3.2,4.2;3.2,5.4 5,4.2 6.8,5.2 6.8,7.8",o:[arc(.5,.57,.2,.22,-90,360,28)],
+ p:[[[.34,.36],[.34,.88]],arc(.53,.55,.18,.18,-90,360,26)],
+ r:"3.4,7.8 3.4,4.2;3.4,5.4 5,4.2 6.6,4.6",s:[arc(.5,.47,.15,.12,-20,-225,14).concat(arc(.5,.68,.15,.12,-90,235,14))],
+ t:"5,2 5,7.4 6.4,7.8;3.4,4 6.6,4",u:"3.2,3.8 3.2,6.4 4.4,7.8 6,7.8 6.8,6.6 6.8,3.8;6.8,6.6 6.8,7.8",
+ v:"3,3.8 5,7.8 7,3.8",w:"2.2,3.8 3.4,7.8 5,5 6.6,7.8 7.8,3.8",x:"3,3.8 7,7.8;7,3.8 3,7.8",
+ y:"3,3.8 5,6.4 7,3.8;5,6.4 4,8.8",z:"3,4 7,4 3,7.8 7,7.8"};
+ Object.keys(W).forEach(k=>add("A_L_"+k,"Alphabet","Letter "+k,W[k]));
+ return T})();
+function tracePoints(t){const pts=[];
+ t.strokes.forEach(s=>{for(let i=0;i<s.length-1;i++){const a=s[i],b=s[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/.02));
+  for(let j=0;j<n;j++)pts.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}pts.push(s[s.length-1])});
+ return pts}
+function traceScore(t,userPts){userPts=(userPts||[]).filter(Boolean);const target=tracePoints(t);if(!userPts.length)return{cover:0,prec:0,ok:false};
+ const hit=target.filter(p=>userPts.some(u=>Math.hypot(u[0]-p[0],u[1]-p[1])<=.085)).length;
+ const near=userPts.filter(u=>target.some(p=>Math.hypot(u[0]-p[0],u[1]-p[1])<=.14)).length;
+ const cover=hit/target.length,prec=near/userPts.length;
+ return{cover,prec,ok:cover>=.68&&prec>=.55}}
+const GEN={
+SYMBOL_ALPHA(l){const keySize=band(l,6,7,8,9,10),rowCount=band(l,3,4,4,5,5),wl=band(l,3,4,5,5,6);
+ let best=null;
+ for(let salt=0;salt<60&&(!best||best.words.length<rowCount);salt++){const r=makeRng(1,l,salt);
+  const pool=r.shuffle(WORDS[wl]),words=[],used=new Set();
+  /* prefer words that share letters, so the key stays the original size */
+  while(words.length<rowCount){let cand=null,score=99;
+   for(const w of pool){if(words.includes(w))continue;const add=[...new Set(w)].filter(c=>!used.has(c)).length;
+    if(used.size+add>keySize+ (salt>25?3:0))continue;
+    const s=words.length?add:0; if(s<score){score=s;cand=w;if(s===0)break}}
+   if(!cand)break;words.push(cand);[...cand].forEach(c=>used.add(c))}
+  if(!best||words.length>best.words.length)best={words,r}}
+ const r=best.r,words=best.words,letters=[...new Set(words.join(""))];
+ const combos=r.shuffle(SYMBOLS.flatMap(s=>EDU.map(e=>[s,e.id]))),usedSym=new Set(),key=[];
+ letters.forEach((ch,i)=>{let c=combos.find(x=>!usedSym.has(x[0][0]+x[1])&&(i>=SYMBOLS.length||!key.some(k=>k.sym===x[0][0])))||combos[i];
+  usedSym.add(c[0][0]+c[1]);key.push({letter:ch,sym:c[0][0],glyph:c[0][1],color:c[1]})});
+ const expected={};words.forEach((w,i)=>[...w].forEach((ch,j)=>expected[i+"_"+j]=ch));
+ return{key:r.shuffle(key),words,expected,tools:r.shuffle(letters)}},
+COLOR_DOT_COUNT(l){const r=makeRng(2,l),cc=band(l,3,5,6,8,9),max=band(l,4,5,6,6,7);
+ const colors=r.take(EDU,cc),targets=colors.map(c=>({color:c.id,count:r.int(2,max)}));
+ const flat=r.shuffle(targets.flatMap(t=>Array(t.count).fill(t.color))),pts=packCircle(r,flat.length);
+ const expected={};targets.forEach((t,i)=>expected["c"+i]=t.count);
+ return{targets,dots:flat.map((c,i)=>({color:c,x:pts[i][0],y:pts[i][1]})),expected}},
+DICE_ADDITION(l){const r=makeRng(3,l),range=band(l,[2,7],[4,9],[5,11],[6,12],[7,12]);
+ const pairs=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)if(a+b>=range[0]&&a+b<=range[1])pairs.push([a,b]);
+ const cols=["red","blue","green","purple","orange"],qs=r.take(pairs,8).map(p=>({a:p[0],b:p[1],ca:r.pick(cols),cb:r.pick(cols)}));
+ const expected={};qs.forEach((q,i)=>expected["q"+i]=q.a+q.b);return{qs,expected}},
+ARROW_COLOR_PATTERN(l){const r=makeRng(4,l);
+ const dirs=band(l,["UP","DOWN","LEFT","RIGHT"],["UP","DOWN","LEFT","RIGHT","UP_RIGHT"],
+  ["UP","DOWN","LEFT","RIGHT","UP_RIGHT","DOWN_RIGHT"],["UP","DOWN","LEFT","RIGHT","UP_RIGHT","DOWN_RIGHT","DOWN_LEFT"],Object.keys(DIRS));
+ const rows=band(l,4,5,6,6,7),len=band(l,4,5,5,6,6),colors=r.take(EDU,dirs.length);
+ const key=r.shuffle(dirs).map((d,i)=>({dir:d,color:colors[i].id})),grid=[],expected={},seen=new Set();
+ while(grid.length<rows){const row=Array.from({length:len},()=>r.pick(key));
+  const s=row.map(x=>x.dir).join("-");if(seen.has(s))continue;seen.add(s);
+  row.forEach((x,j)=>expected[grid.length+"_"+j]=x.dir);grid.push(row.map(x=>x.color))}
+ return{key,grid,expected,tools:r.shuffle(dirs)}},
+ROBOT_GRID(l){const g=l<=2?4:l<=6?5:6,obsN=band(l,0,2,4,6,8),minLen=band(l,3,5,6,7,9);
+ let fallback=null;
+ for(let salt=0;salt<400;salt++){const r=makeRng(5,l,salt);
+  const corners=[[g-1,0],[0,0],[g-1,g-1],[0,g-1]];
+  const start=l<=2?[g-1,0]:r.pick(corners);
+  const far=[];for(let i=0;i<g;i++)for(let j=0;j<g;j++)if(Math.abs(i-start[0])+Math.abs(j-start[1])>=Math.min(minLen,g+1))far.push([i,j]);
+  const goal=r.pick(far.length?far:[[0,g-1]]);
+  const cells=[];for(let i=0;i<g;i++)for(let j=0;j<g;j++)
+   if(!(i===start[0]&&j===start[1])&&!(i===goal[0]&&j===goal[1]))cells.push([i,j]);
+  const obs=r.take(cells,obsN),set=new Set(obs.map(o=>o[0]*g+o[1]));
+  const sol=bfs(g,start,goal,set);if(!sol)continue;
+  const cand={g,start,goal,obstacles:obs,solution:sol,maxSteps:sol.length+6,expected:{}};
+  if(!fallback||sol.length>fallback.solution.length)fallback=cand;
+  if(sol.length>=minLen)return cand}
+ return fallback},
+COLOR_SYMBOL_CODE(l){const r=makeRng(6,l),k=band(l,3,4,5,6,7),rows=band(l,3,4,4,5,5),len=band(l,4,5,5,6,6);
+ const colors=r.take(EDU,k),syms=r.take(LINES,k),key=colors.map((c,i)=>({color:c.id,sym:syms[i][0]}));
+ const grid=[],expected={},seen=new Set();
+ while(grid.length<rows){const row=Array.from({length:len},()=>r.pick(key));const s=row.map(x=>x.color).join("-");
+  if(seen.has(s))continue;seen.add(s);row.forEach((x,j)=>expected[grid.length+"_"+j]=x.sym);grid.push(row.map(x=>x.color))}
+ return{key,grid,expected,tools:r.shuffle(key.map(x=>x.sym))}},
+NUMBER_BONDS(l){const r=makeRng(7,l),n=l<=2?4:6,rg=band(l,[4,10],[8,15],[12,20],[16,30],[22,50]);
+ const cols=["red","blue","green","purple","orange","cyan"],bonds=[],expected={},seen=new Set();
+ while(bonds.length<n){const total=r.int(rg[0],rg[1]),left=r.int(1,total-1),right=total-left;
+  const missing=l<=2?r.pick(["left","right"]):r.pick(["top","left","right","left","right"]);
+  const s=total+"-"+left+"-"+missing;if(seen.has(s))continue;seen.add(s);
+  expected["b"+bonds.length]=missing==="top"?total:missing==="left"?left:right;
+  bonds.push({total,left,right,missing,color:cols[bonds.length%cols.length]})}
+ return{bonds,expected}},
+SHAPE_COLOR_MARK(l){return gridLevel(l,8,band(l,2,3,4,5,5),"line")},
+SHAPE_COLOR_RECOG(l){return gridLevel(l,10,band(l,2,3,4,5,6),"geo")},
+OBJECT_COUNT(l){const r=makeRng(9,l),n=l<=2?4:6,rg=band(l,[1,5],[3,8],[5,12],[8,15],[10,19]);
+ const types=r.take(OBJECTS,n),used=new Set(),panels=[],expected={};
+ types.forEach((t,i)=>{let c=r.int(rg[0],rg[1]),g=0;while(used.has(c)&&g++<40)c=r.int(rg[0],rg[1]);used.add(c);
+  expected["p"+i]=c;panels.push({type:t[0],label:t[1],emoji:t[2],pts:packBox(r,c)})});
+ return{panels,expected}},
+FRACTIONS(l){const r=makeRng(11,l),n=l<=2?4:6,dens=band(l,[2,4],[3,4,5],[4,5,6],[5,6,8],[6,8,9,10,12]);
+ const cols=["red","blue","green","purple","orange","pink"],items=[],seen=new Set();
+ while(items.length<n){const d=r.pick(dens),num=r.int(1,d-1),s=num+"/"+d;if(seen.has(s)&&seen.size<12)continue;seen.add(s);
+  const shapes=[4,6,8,9,12].includes(d)?["circle","rect","grid"]:["circle","rect"];
+  items.push({num,den:d,shape:shapes[items.length%shapes.length],color:cols[items.length%cols.length]})}
+ return{items,expected:{}}},
+NUMBER_COLOR_CODE(l){const r=makeRng(12,l),k=band(l,3,4,5,6,7),rows=band(l,4,5,6,6,6),len=band(l,4,5,5,6,6);
+ const colors=r.take(EDU,k),key=colors.map((c,i)=>({num:i+1,color:c.id})),grid=[],expected={};
+ for(let i=0;i<rows;i++){const row=Array.from({length:len},()=>r.int(1,k));
+  if(i===0)key.forEach((x,j)=>{if(j<len)row[j]=x.num});
+  row.forEach((v,j)=>expected[i+"_"+j]=key[v-1].color);grid.push(row)}
+ return{key,grid:r.shuffle(grid.map((row,i)=>row)).map((row,i)=>{row.forEach((v,j)=>expected[i+"_"+j]=key[v-1].color);return row}),expected}},
+FINGER_TRACING(l){const r=makeRng(13,l),n=l<=4?2:3;
+ const by=id=>TRACES.filter(t=>t.id.startsWith(id)),lines=by("L_"),shapes=by("S_"),
+  digits=TRACES.filter(t=>/^N_\d$/.test(t.id)),two=TRACES.filter(t=>/^N_\d\d$/.test(t.id)),
+  up=by("A_U_"),lo=by("A_L_");
+ const pools={1:lines.slice(0,6).concat(shapes.slice(0,3)),2:lines.slice(0,6).concat(digits.slice(0,6),up.slice(0,7)),
+  3:shapes.slice(0,6).concat(up.slice(0,13),digits),4:lines.slice(6,10).concat(lo.slice(0,9),digits),
+  5:up.concat(shapes.slice(0,6),lines.slice(6,10)),6:lo.concat(shapes.slice(5),digits),
+  7:up.concat(lo,two.slice(0,6)),8:shapes.slice(5).concat(two,lines.slice(6)),
+  9:up.slice(10).concat(lo.slice(6),two,shapes.slice(5)),10:lines.slice(6).concat(shapes.slice(5),two,up,lo)};
+ /* walk the pool from a level-specific offset so levels do not repeat each other */
+ const pool=r.shuffle(pools[l]),tasks=[],cats=r.shuffle(["Alphabet","Number","Shape","Line"]);
+ for(const c of cats){if(tasks.length>=n)break;const cs=pool.filter(x=>x.cat===c&&!tasks.includes(x));
+  if(cs.length)tasks.push(cs[(l*3+tasks.length)%cs.length])}
+ for(const t of pool){if(tasks.length>=n)break;if(!tasks.includes(t))tasks.push(t)}
+ return{tasks,expected:{}}}};
+function gridLevel(l,actN,ruleCount,kind){const r=makeRng(actN,l);
+ const dims=band(l,[4,5],[4,6],[5,6],[5,7],[6,7]),rows=dims[0],cols=dims[1];
+ const distN=l<=2?0:l<=4?1:2,colors=r.shuffle(EDU),ruleColors=colors.slice(0,ruleCount),
+  distract=colors.slice(ruleCount,ruleCount+distN);
+ const marks=kind==="line"?r.take(LINES,ruleCount).map(x=>x[0]):r.take(GEO,ruleCount).map(x=>x[0]);
+ const rules=ruleColors.map((c,i)=>({color:c.id,mark:marks[i]}));
+ const total=rows*cols,cells=[];
+ ruleColors.forEach(c=>{cells.push(c.id,c.id)});distract.forEach(c=>cells.push(c.id));
+ const palette=ruleColors.concat(distract).map(c=>c.id);
+ while(cells.length<total)cells.push(r.pick(palette));
+ const grid=r.shuffle(cells).slice(0,total),expected={};
+ grid.forEach((c,i)=>{const rule=rules.find(x=>x.color===c);expected["g"+i]=rule?rule.mark:null});
+ return{rules,rows,cols,grid,expected,kind}}
+function generate(actId,level){return GEN[actId](level)}
+/* answers: flat object. extra: {code:[],trace:[[pts]...]} */
+function checkLevel(actId,data,answers,extra){
+ extra=extra||{};
+ if(actId==="ROBOT_GRID"){const code=extra.code||[];let pos=data.start.slice();const obs=new Set(data.obstacles.map(o=>o[0]*data.g+o[1]));
+  for(let i=0;i<code.length;i++){const d={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[code[i]];
+   const nr=pos[0]+d[0],nc=pos[1]+d[1];
+   if(nr<0||nc<0||nr>=data.g||nc>=data.g)return{ok:false,wrong:[],done:i,total:code.length,msg:"Oops — step "+(i+1)+" walks the robot right off the board! Change that arrow and try again."};
+   if(obs.has(nr*data.g+nc))return{ok:false,wrong:[],done:i,total:code.length,msg:"Bonk! Step "+(i+1)+" bumps into a rock 🪨. Send the robot around it instead."};
+   pos=[nr,nc]}
+  if(pos[0]===data.goal[0]&&pos[1]===data.goal[1])return{ok:true,wrong:[],done:code.length,total:code.length,msg:"The robot reached the star!"};
+  return{ok:false,wrong:[],done:code.length,total:code.length,msg:code.length?"So close! The robot stopped "+(Math.abs(pos[0]-data.goal[0])+Math.abs(pos[1]-data.goal[1]))+" squares away from the star. Add or change some arrows.":"Add some arrows with the blue buttons, then press Run to see where the robot goes."}}
+ if(actId==="FRACTIONS"){const wrong=[];let done=0;
+  data.items.forEach((it,i)=>{let c=0;for(let j=0;j<it.den;j++)if(answers["f"+i+"_"+j])c++;
+   if(c===it.num)done++;else wrong.push("f"+i)});
+  return{ok:!wrong.length,wrong,done,total:data.items.length,
+   msg:wrong.length?"Not quite yet — "+done+" of "+data.items.length+" shapes are right. The pink ones need another look: colour exactly the top number of parts.":"Every fraction is coloured just right!"}}
+ if(actId==="FINGER_TRACING"){const wrong=[],scores=data.tasks.map((t,i)=>traceScore(t,(extra.trace||[])[i]||[]));
+  scores.forEach((s,i)=>{if(!s.ok)wrong.push("t"+i)});
+  return{ok:!wrong.length,wrong,done:data.tasks.length-wrong.length,total:data.tasks.length,scores,
+   msg:wrong.length?"Keep going! Trace the whole dotted line slowly, from the green Start dot to the red Finish dot.":"Beautiful tracing!"}}
+ const keys=Object.keys(data.expected),wrong=[],blank=[];
+ keys.forEach(k=>{const exp=data.expected[k],got=answers[k];
+  const norm=v=>v===undefined||v===null||v===""?null:(typeof exp==="number"?Number(v):String(v));
+  if(norm(got)===null&&exp!==null)blank.push(k);
+  if(norm(got)!==exp)wrong.push(k)});
+ const need=keys.filter(k=>data.expected[k]!==null).length;
+ const done=keys.filter(k=>data.expected[k]!==null&&!wrong.includes(k)).length;
+ let msg="Everything is correct!";
+ if(wrong.length)msg=blank.length&&blank.length===wrong.length
+  ?"You are doing great — "+done+" of "+need+" are done. Fill in the empty ones too!"
+  :"Almost there! "+done+" of "+need+" are right. The pink ones need another look.";
+ return{ok:!wrong.length,wrong,blank,done,total:need,msg}}
+/* ============ LOGIC END ============ */
+/* ================= App ================= */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P;try{P=JSON.parse(localStorage.getItem("brightsheet-web-v1"))||{}}catch(e){P={}}
+P=Object.assign({name:"",sound:true,pin:"1234",done:{},attempts:{},successes:{},time:{}},P);
+const save=()=>{try{localStorage.setItem("brightsheet-web-v1",JSON.stringify(P))}catch(e){}};
+const doneOf=id=>P.done[id]||{},doneCount=id=>Object.keys(doneOf(id)).length;
+const totalDone=()=>ACTIVITIES.reduce((s,a)=>s+doneCount(a.id),0);
+const totalStars=()=>ACTIVITIES.reduce((s,a)=>s+Object.values(doneOf(a.id)).reduce((x,y)=>x+y,0),0);
+const unlocked=(id,l)=>l===1||doneOf(id)[l]||doneOf(id)[l-1];
+const currentLevel=id=>{for(let l=1;l<=LEVELS;l++)if(!doneOf(id)[l]&&unlocked(id,l))return l;return LEVELS};
+const accuracy=id=>P.attempts[id]?Math.round(100*(P.successes[id]||0)/P.attempts[id]):100;
+const fmtTime=s=>s>=60?Math.floor(s/60)+" m "+(s%60)+" s":s+" s";
+let AC=null;
+function beep(freqs,dur){if(!P.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ if(AC.state==="suspended")AC.resume();
+ freqs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,AC.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.18,AC.currentTime+i*.11+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+i*.11+(dur||.22));
+  o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.11);o.stop(AC.currentTime+i*.11+(dur||.25))})}catch(e){}}
+const sTap=()=>beep([660],.09),sGood=()=>beep([523,659,784,1047],.3),sBad=()=>beep([220,196],.2);
+let view={name:"welcome"},G=null,pinBuf="",pinErr="";
+const scrollScreenTop=()=>{const sc=$("#scroll");if(sc)sc.scrollTop=0};
+function go(v){view=v;render();scrollScreenTop()}
+function topbar(){
+ return `<div class="topbar"><button class="logo" onclick="go({name:'home'})"><span class="mark">☀️</span><b>Bright<span>Sheet</span></b></button>
+ <div class="spacer"></div><span class="pill">⭐ ${totalStars()}</span><span class="pill">🏁 ${totalDone()}/130</span>
+ <button class="iconbtn" title="Sound on or off" onclick="P.sound=!P.sound;save();render()">${P.sound?"🔊":"🔇"}</button>
+ <button class="iconbtn" title="Parent dashboard" onclick="pinBuf='';pinErr='';go({name:'pin'})">👨‍👩‍👧</button></div>`}
+function render(){
+ const app=$("#app");
+ app.innerHTML=({welcome:vWelcome,home:vHome,levels:vLevels,play:vPlay,pin:vPin,parent:vParent,trophy:vTrophy}[view.name]||vHome)()
+  +`<footer>BrightSheet · 13 activities · 130 levels · progress is saved on this device</footer>`;
+ /* the celebration overlay belongs to the phone screen, not the scrolling page,
+    so it stays put inside the frame while the worksheet scrolls behind it */
+ const screen=$("#screen"),stale=screen&&screen.querySelector(":scope > .overlay");
+ if(stale)stale.remove();
+ const ov=app.querySelector(".overlay");
+ if(ov&&screen)screen.appendChild(ov);
+ if(view.name==="play"&&G&&G.act.id==="FINGER_TRACING")bindCanvases();
+}
+function vWelcome(){
+ const t=totalDone();
+ return topbar()+`<section class="hero">
+ <span class="float" style="left:5%;top:16%">🎲</span><span class="float" style="right:6%;top:12%;animation-delay:.7s">🤖</span>
+ <span class="float" style="left:9%;bottom:14%;animation-delay:1.3s">🍎</span><span class="float" style="right:9%;bottom:18%;animation-delay:.3s">🎨</span>
+ <div style="font-size:70px;line-height:1">☀️</div><h1>Bright<span>Sheet</span></h1>
+ <p>13 Interactive Educational Activities<br>130 Unique Worksheet Levels</p>
+ <div class="namebox"><label for="nm">Child's name (on worksheets)</label>
+ <input class="textin" id="nm" maxlength="24" placeholder="e.g., Maya" value="${esc(P.name)}" oninput="P.name=this.value;save()"></div>
+ <div style="margin-top:22px"><button class="btn green" style="font-size:20px;padding:18px 38px" onclick="sTap();go({name:'home'})">${t?`▶ Continue Learning (${t}/130)`:"▶ Start Learning"}</button></div>
+ <p class="small" style="margin-top:14px">Your worksheet progress is saved automatically.</p>
+ <div class="statrow"><div class="stat"><b>13</b><span>activities</span></div><div class="stat"><b>130</b><span>levels</span></div>
+ <div class="stat"><b>${totalStars()} ⭐</b><span>stars earned</span></div></div></section>
+ <div class="grid">${ACTIVITIES.slice(0,4).map(actCard).join("")}</div>
+ <p class="center" style="margin-top:18px"><button class="btn ghost" onclick="go({name:'home'})">See all 13 activities →</button></p>`}
+function actCard(a){const d=doneCount(a.id);
+ return `<button class="act" style="--a:${a.a};--al:${a.al}" onclick="sTap();go({name:'levels',id:'${a.id}'})">
+ <div style="display:flex;justify-content:space-between;align-items:start"><span class="ic">${a.icon}</span><span class="badge">#${a.n}</span></div>
+ <h3>${a.title}</h3><p>${a.desc}</p>
+ <div class="bar" style="height:11px"><i style="width:${d*10}%;background:${a.a}"></i></div>
+ <div class="meta"><span>${d} / 10 levels</span><span>${d===10?"🏅 Badge!":"⭐ "+Object.values(doneOf(a.id)).reduce((x,y)=>x+y,0)}</span></div></button>`}
+function vHome(){
+ const t=totalDone(),badges=ACTIVITIES.filter(a=>doneCount(a.id)===10).length;
+ const next=ACTIVITIES.find(a=>doneCount(a.id)<10);
+ return topbar()+`<section class="card" style="padding:22px">
+ <h1 style="font-size:28px;font-weight:900">${P.name?"Hello, "+esc(P.name)+"! 👋":"Hello, superstar! 👋"}</h1>
+ <p class="muted" style="font-weight:700;margin:7px 0 14px">${t} of 130 levels completed (${badges}/13 badges)</p>
+ <div class="bar"><i style="width:${t/1.3}%"></i></div>
+ <div class="actions">${t>=130
+   ?`<button class="btn amber" onclick="go({name:'trophy'})">🏆 View 130-Level Trophy!</button>`
+   :`<button class="btn green" onclick="startLevel('${next.id}',${currentLevel(next.id)})">▶ Continue Learning — ${next.short}, Level ${currentLevel(next.id)}</button>`}</div>
+ </section>
+ <h2 style="font-size:21px;font-weight:900;margin:24px 2px 0">All Activities (13)</h2>
+ <div class="grid">${ACTIVITIES.map(actCard).join("")}</div>`}
+function vLevels(){
+ const a=ACTIVITIES.find(x=>x.id===view.id),d=doneOf(a.id),cur=currentLevel(a.id);
+ const label=l=>l<=2?"Warm-up":l<=4?"Getting clever":l<=6?"Brain builder":l<=8?"Super thinker":"Champion";
+ return topbar()+`<button class="btn ghost" onclick="go({name:'home'})">← All activities</button>
+ <section class="card" style="padding:22px;margin-top:14px;--a:${a.a};--al:${a.al};border-top:8px solid ${a.a}">
+ <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="font-size:38px;width:70px;height:70px;border-radius:19px;background:${a.al};display:grid;place-items:center">${a.icon}</span>
+ <div style="flex:1;min-width:200px"><h1 style="font-size:26px;font-weight:900">${a.title}</h1>
+ <p class="muted" style="font-weight:700;margin:5px 0 0">${a.desc}</p></div>
+ <span class="pill">${doneCount(a.id)} / 10 levels</span></div>
+ <div class="levels">${Array.from({length:LEVELS},(_,i)=>i+1).map(l=>{
+   const un=unlocked(a.id,l),st=d[l]||0;
+   return `<button class="lvl ${st?"done":un?"next":"locked"}" ${un?`onclick="startLevel('${a.id}',${l})"`:`onclick="sBad();alert('Finish Level ${l-1} first to unlock this one! 🔒')"`}>
+   <span class="n">${un?l:"🔒"}</span><div class="st">${st?"⭐".repeat(st)+"☆".repeat(3-st):""}</div>
+   <b>Level ${l}</b><br><small>${st?"Completed":un&&l===cur?"▶ Play now":label(l)}</small></button>`}).join("")}</div></section>`}
+function startLevel(id,l){
+ G={act:ACTIVITIES.find(a=>a.id===id),level:l,data:generate(id,l),answers:{},code:[],trace:[],sel:null,tool:null,
+    wrong:[],msg:null,msgKind:"info",tries:0,hints:0,counted:new Set(),robotPos:null,robotStep:-1,running:false,
+    hintPath:false,started:Date.now(),celebrate:null};
+ if(id==="ROBOT_GRID")G.robotPos=G.data.start.slice();
+ if(id==="FINGER_TRACING")G.trace=G.data.tasks.map(()=>[]);
+ go({name:"play"})}
+function cls(k){if(!G.checked)return"";return G.wrong.includes(k)?" bad":" ok"}
+function setAns(k,v){G.answers[k]=v;G.checked=false;G.wrong=[]}
+function showHint(){
+ G.hints++;const a=G.act;
+ if(a.id==="ROBOT_GRID"){G.hintPath=true;
+  G.msg="💡 "+a.hint+" I have outlined one safe route in blue — the shortest trip is "+G.data.solution.length+" arrows."}
+ else if(a.id==="FRACTIONS"||a.id==="FINGER_TRACING")G.msg="💡 "+a.hint;
+ else{const res=checkLevel(a.id,G.data,G.answers,{code:G.code,trace:G.trace});
+  const k=res.wrong.find(x=>G.data.expected[x]!==null&&G.data.expected[x]!==undefined);
+  if(k!==undefined&&(G.answers[k]===undefined||G.answers[k]===""||String(G.answers[k])!==String(G.data.expected[k]))){
+   G.answers[k]=G.data.expected[k];G.checked=false;G.wrong=[];
+   G.msg="💡 "+a.hint+" I filled in one for you — can you spot the pattern now?"}
+  else G.msg="💡 "+a.hint}
+ G.msgKind="info";sTap();render()}
+function check(){
+ const a=G.act,res=checkLevel(a.id,G.data,G.answers,{code:G.code,trace:G.trace});
+ G.checked=true;G.wrong=res.wrong;G.tries++;
+ P.attempts[a.id]=(P.attempts[a.id]||0)+1;
+ if(res.ok){
+  P.successes[a.id]=(P.successes[a.id]||0)+1;
+  P.time[a.id]=(P.time[a.id]||0)+Math.max(1,Math.round((Date.now()-G.started)/1000));
+  const stars=G.tries===1&&!G.hints?3:(G.tries<=3&&G.hints<=1?2:1);
+  P.done[a.id]=P.done[a.id]||{};
+  P.done[a.id][G.level]=Math.max(P.done[a.id][G.level]||0,stars);
+  G.celebrate={stars,msg:res.msg};G.msg=null;sGood();
+ }else{G.msg=res.msg;G.msgKind="err";sBad()}
+ save();render();
+ if(res.ok)scrollScreenTop()}
+function vPlay(){
+ const a=G.act;
+ let h=topbar()+`<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px">
+ <button class="btn ghost" onclick="go({name:'levels',id:'${a.id}'})">← Levels</button>
+ <button class="btn ghost" onclick="startLevel('${a.id}',${G.level})">↺ Start again</button><div class="spacer"></div>
+ <span class="pill">Level ${G.level} of 10</span>${P.name?`<span class="pill">✏️ ${esc(P.name)}</span>`:""}</div>
+ <section class="sheet" style="--a:${a.a};--al:${a.al}">
+ <div class="sheethead"><span class="ic">${a.icon}</span><div style="flex:1;min-width:190px">
+ <h2>${a.title}</h2><div class="prompt">${a.prompt}</div></div>
+ <span class="badge" style="background:${a.al}">#${a.n} · Level ${G.level}</span></div>
+ ${RENDER[a.id](G.data)}
+ ${G.msg?`<div class="msg ${G.msgKind}">${esc(G.msg)}</div>`:""}
+ <div class="actions"><button class="btn amber" onclick="showHint()">💡 Hint</button>
+ <button class="btn green" style="flex:2" onclick="check()">✔ Check my answers</button></div></section>`;
+ if(G.celebrate){
+  const c=G.celebrate,cols=["#2563EB","#10B981","#F59E0B","#F43F5E","#8B5CF6","#0EA5E9"],all=totalDone()>=130;
+  h+=`<div class="overlay"><div class="modal">
+  ${Array.from({length:42},(_,i)=>`<i class="confetti" style="left:${(i*37)%100}%;background:${cols[i%6]};animation-duration:${1.6+(i%7)*.28}s;animation-delay:${(i%10)*.12}s"></i>`).join("")}
+  <div class="big">${all?"🏆":G.level===10?"🏅":"🎉"}</div>
+  <h2 style="font-size:28px;font-weight:900;margin-top:6px">${all?"You finished all 130 levels!":G.level===10?"Activity complete — badge earned!":"Level "+G.level+" complete!"}</h2>
+  <div class="stars">${"⭐".repeat(c.stars)}${"☆".repeat(3-c.stars)}</div>
+  <p class="muted" style="font-weight:800;line-height:1.55">${esc(c.msg)}<br>${P.name?"Brilliant work, "+esc(P.name)+"! ":""}You have finished ${totalDone()} of 130 levels.</p>
+  <div class="actions" style="flex-direction:column">
+  ${all?`<button class="btn amber" onclick="go({name:'trophy'})">🏆 See my trophy</button>`
+       :G.level<10?`<button class="btn green" onclick="startLevel('${a.id}',${G.level+1})">▶ Next level (${G.level+1})</button>`
+       :`<button class="btn green" onclick="go({name:'home'})">▶ Choose the next activity</button>`}
+  <button class="btn ghost" onclick="startLevel('${a.id}',${G.level})">↺ Play this level again</button>
+  <button class="btn ghost" onclick="go({name:'levels',id:'${a.id}'})">All ${a.short} levels</button></div></div></div>`}
+ return h}
+function vTrophy(){
+ return topbar()+`<section class="hero" style="padding:48px 22px">
+ <div style="font-size:96px;line-height:1">🏆</div><h1>130-Level <span>Champion!</span></h1>
+ <p>${P.name?esc(P.name)+", you":"You"} finished every level of all 13 BrightSheet activities and earned ${totalStars()} stars. That is a whole book of worksheets!</p>
+ <div class="statrow"><div class="stat"><b>130</b><span>levels</span></div><div class="stat"><b>13 🏅</b><span>badges</span></div>
+ <div class="stat"><b>${totalStars()} ⭐</b><span>stars</span></div></div>
+ <div style="margin-top:24px"><button class="btn green" onclick="go({name:'home'})">Keep playing for more stars</button></div></section>`}
+function pinKey(k){
+ if(k==="del")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;
+ if(pinBuf.length===4){if(pinBuf===P.pin){pinBuf="";go({name:"parent"});return}pinErr="Incorrect PIN. Try 1234";pinBuf="";sBad()}
+ render()}
+function vPin(){
+ return topbar()+`<section class="card center" style="padding:30px 20px;max-width:460px;margin:10px auto">
+ <div style="font-size:52px">🔐</div><h1 style="font-size:25px;font-weight:900">Parent Dashboard</h1>
+ <p class="muted" style="font-weight:700;line-height:1.55">Enter the 4-digit PIN to access statistics<br>(Default PIN is 1234)</p>
+ <div class="pindots">${"●".repeat(pinBuf.length)}${"○".repeat(4-pinBuf.length)}</div>
+ ${pinErr?`<div class="msg err">${pinErr}</div>`:""}
+ <div class="pinpad">${[1,2,3,4,5,6,7,8,9,"",0,"del"].map(k=>k===""?"<span></span>":`<button onclick="pinKey('${k}')">${k==="del"?"⌫":k}</button>`).join("")}</div>
+ <button class="btn ghost" onclick="go({name:'home'})">Cancel</button></section>`}
+function vParent(){
+ const t=totalDone(),att=Object.values(P.attempts).reduce((a,b)=>a+b,0),suc=Object.values(P.successes).reduce((a,b)=>a+b,0);
+ const rec=ACTIVITIES.slice().sort((x,y)=>accuracy(x.id)-accuracy(y.id)||doneCount(x.id)-doneCount(y.id)).slice(0,3);
+ return topbar()+`<button class="btn ghost" onclick="go({name:'home'})">← Back to activities</button>
+ <section class="card" style="padding:22px;margin-top:14px"><h1 style="font-size:26px;font-weight:900">Parent Dashboard</h1>
+ <p class="muted" style="font-weight:700">${P.name?esc(P.name)+"'s":"Your child's"} BrightSheet progress on this device.</p>
+ <div class="statrow" style="justify-content:flex-start">
+ <div class="stat"><b>${t}/130</b><span>levels completed</span></div>
+ <div class="stat"><b>${totalStars()} ⭐</b><span>stars</span></div>
+ <div class="stat"><b>${att?Math.round(100*suc/att):100}%</b><span>accuracy</span></div>
+ <div class="stat"><b>${fmtTime(Object.values(P.time).reduce((a,b)=>a+b,0))}</b><span>time learning</span></div></div>
+ <div class="bar" style="margin-top:16px"><i style="width:${t/1.3}%"></i></div>
+ <h3 style="font-weight:900;margin:24px 0 6px">Recommended Extra Practice</h3>
+ <p class="muted small" style="font-weight:700;margin:0 0 10px">Based on completion and accuracy, your child may benefit from extra practice in:</p>
+ <div class="tools">${rec.map(a=>`<button class="pill" onclick="go({name:'levels',id:'${a.id}'})">${a.icon} ${a.short} · ${accuracy(a.id)}% accuracy</button>`).join("")}</div>
+ <h3 style="font-weight:900;margin:24px 0 4px">Per-Activity Performance</h3>
+ <div style="overflow-x:auto"><table><tr><th>Activity</th><th>Completed</th><th>Stars</th><th>Accuracy</th><th>Time</th></tr>
+ ${ACTIVITIES.map(a=>`<tr><td><b>${a.icon} ${a.title}</b><div class="bar" style="height:8px;margin-top:5px;max-width:190px"><i style="width:${doneCount(a.id)*10}%;background:${a.a}"></i></div></td>
+ <td>${doneCount(a.id)} / 10 levels</td><td>${Object.values(doneOf(a.id)).reduce((x,y)=>x+y,0)} ⭐</td>
+ <td>${P.attempts[a.id]?accuracy(a.id)+"%":"—"}</td><td>${fmtTime(P.time[a.id]||0)}</td></tr>`).join("")}</table></div>
+ <div class="actions">
+ <button class="btn ghost" onclick="changePin()">🔑 Change PIN</button>
+ <button class="btn coral" onclick="resetAll()">Reset all progress</button></div>
+ <p class="muted small" style="font-weight:700">Progress lives only in this browser on this device. Clearing the browser's site data will clear it too.</p></section>`}
+function changePin(){const v=prompt("Enter a new 4-digit PIN code:");
+ if(v===null)return;if(!/^\d{4}$/.test(v)){alert("The PIN must be exactly 4 digits.");return}
+ P.pin=v;save();alert("Parent PIN changed.")}
+function resetAll(){if(!confirm("Reset all progress? This will clear all completed levels and badges across all 13 activities. This cannot be undone."))return;
+ P.done={};P.attempts={};P.successes={};P.time={};save();render()}
+/* ================= Activity screens ================= */
+const keybox=(t,items)=>`<div class="keybox"><div class="kt">🔑 ${t}</div><div class="keyitems">${items}</div></div>`;
+const swatch=(c,s)=>`<span style="display:inline-block;width:${s||30}px;height:${s||30}px;border-radius:${(s||30)/3.4}px;background:${edu(c).c};border:2px solid rgba(15,23,42,.15);flex:none"></span>`;
+const lineGlyph=id=>(LINES.find(x=>x[0]===id)||[])[1]||"";
+const numInput=(k,label)=>`<input class="numin${cls(k)}" type="number" inputmode="numeric" min="0" max="99" aria-label="${esc(label||"Answer")}" value="${G.answers[k]===undefined?"":G.answers[k]}" oninput="setAns('${k}',this.value===''?'':Number(this.value))">`;
+function slotBtn(k,content){return `<button class="slot${G.answers[k]!==undefined&&G.answers[k]!==""?" filled":""}${G.sel===k?" sel":""}${cls(k)}" onclick="G.sel='${k}';sTap();render()" aria-label="Answer box">${content||""}</button>`}
+function pickTool(v){
+ if(!G.sel){const keys=Object.keys(G.data.expected);G.sel=keys.find(k=>G.answers[k]===undefined||G.answers[k]==="")||keys[0]}
+ setAns(G.sel,v);sTap();
+ const keys=Object.keys(G.data.expected),i=keys.indexOf(G.sel);
+ G.sel=keys.slice(i+1).concat(keys.slice(0,i+1)).find(k=>G.answers[k]===undefined||G.answers[k]==="")||null;
+ render()}
+const palette=(t,tools)=>`<div class="palette"><p class="pt">${t}</p><div class="tools">${tools}
+ <button class="tool" title="Eraser" onclick="eraseSel()">🧽</button></div></div>`;
+function eraseSel(){if(G.sel){delete G.answers[G.sel];G.checked=false;G.wrong=[]}render()}
+function geoSvg(shape,color){
+ const s=`fill="none" stroke="${color||"#0F172A"}" stroke-width="6" stroke-linejoin="round"`;
+ const shapes={tri:`<polygon points="50,7 94,88 6,88" ${s}/>`,itri:`<polygon points="50,93 94,12 6,12" ${s}/>`,
+  circ:`<circle cx="50" cy="50" r="44" ${s}/>`,shield:`<polygon points="50,5 90,18 86,58 50,95 14,58 10,18" ${s}/>`,
+  house:`<polygon points="50,5 93,40 82,40 82,93 18,93 18,40 7,40" ${s}/>`,
+  dia:`<polygon points="50,4 92,50 50,96 8,50" ${s}/>`,
+  hex:`<polygon points="50,5 90,27 90,73 50,95 10,73 10,27" ${s}/>`};
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${shapes[shape]||""}</svg>`}
+const RENDER={
+SYMBOL_ALPHA(d){
+ const byLetter={};d.key.forEach(k=>byLetter[k.letter]=k);
+ return keybox("Secret code key",d.key.map(k=>`<span class="keyitem"><span style="color:${edu(k.color).c};font-size:27px;line-height:1">${k.glyph}</span><span class="eq">=</span>${k.letter}</span>`).join(""))
+ +d.words.map((w,i)=>`<div class="row" role="group" aria-label="Secret word ${i+1}">${[...w].map((ch,j)=>{const k=byLetter[ch],key=i+"_"+j;
+   return `<div class="cell"><span class="block" style="color:${edu(k.color).c}">${k.glyph}</span>${slotBtn(key,esc(G.answers[key]||""))}</div>`}).join("")}</div>`).join("")
+ +palette("Tap a box, then tap its letter",d.tools.map(l=>`<button class="tool" onclick="pickTool('${l}')">${l}</button>`).join(""))},
+COLOR_DOT_COUNT(d){
+ const size=d.dots.length<=15?44:d.dots.length<=28?36:d.dots.length<=42?30:26;
+ return `<div class="dotcircle">${d.dots.map((t,i)=>`<button class="cdot${G.counted.has(i)?" counted":""}" aria-label="${edu(t.color).label} dot"
+   style="left:${50+t.x*46}%;top:${50+t.y*46}%;width:${size}px;height:${size}px;background:${edu(t.color).c};color:${edu(t.color).t}"
+   onclick="G.counted.has(${i})?G.counted.delete(${i}):G.counted.add(${i});sTap();render()">${G.counted.has(i)?"✓":""}</button>`).join("")}</div>
+ <p class="center muted small" style="font-weight:800">Tap dots as you count them, then write each total.</p>
+ <div class="countgrid">${d.targets.map((t,i)=>`<div class="countitem"><span class="sw" style="background:${edu(t.color).c}"></span>
+  <b>${edu(t.color).label} dots</b>${numInput("c"+i,edu(t.color).label+" dots")}</div>`).join("")}</div>`},
+DICE_ADDITION(d){
+ const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ const die=(n,c)=>`<span class="dice" style="background:${edu(c).c}" role="img" aria-label="Dice showing ${n}">${Array.from({length:9},(_,i)=>`<i class="${pips[n].includes(i)?"on":""}"></i>`).join("")}</span>`;
+ return `<div class="cards">${d.qs.map((q,i)=>`<div class="qcard"><div class="qn">QUESTION ${i+1}</div>
+  <div style="margin:10px 0 14px">${die(q.a,q.ca)}<span class="op">+</span>${die(q.b,q.cb)}</div>
+  <span class="op">=</span>${numInput("q"+i,"Question "+(i+1))}</div>`).join("")}</div>`},
+ARROW_COLOR_PATTERN(d){
+ return keybox("Colour and arrow key",d.key.map(k=>`<span class="keyitem">${swatch(k.color)}<span class="eq">=</span><span title="${DIRS[k.dir][3]}">${DIRS[k.dir][2]}</span></span>`).join(""))
+ +d.grid.map((row,i)=>`<div class="row">${row.map((c,j)=>{const k=i+"_"+j;
+   return `<div class="cell"><span class="block" style="background:${edu(c).c}" title="${edu(c).label}"></span>${slotBtn(k,G.answers[k]?DIRS[G.answers[k]][2]:"")}</div>`}).join("")}</div>`).join("")
+ +palette("Tap a box, then tap its arrow",d.tools.map(t=>`<button class="tool" title="${DIRS[t][3]}" onclick="pickTool('${t}')">${DIRS[t][2]}</button>`).join(""))},
+ROBOT_GRID(d){
+ const obs=new Set(d.obstacles.map(o=>o[0]*d.g+o[1]));
+ let hint=new Set();
+ if(G.hintPath){let p=d.start.slice();hint.add(p[0]*d.g+p[1]);
+  d.solution.forEach(s=>{const v={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[s];p=[p[0]+v[0],p[1]+v[1]];hint.add(p[0]*d.g+p[1])})}
+ const trail=new Set();{let p=d.start.slice();trail.add(p[0]*d.g+p[1]);
+  for(const s of G.code.slice(0,G.robotStep<0?0:G.robotStep+1)){const v={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[s];
+   const n=[p[0]+v[0],p[1]+v[1]];if(n[0]<0||n[1]<0||n[0]>=d.g||n[1]>=d.g||obs.has(n[0]*d.g+n[1]))break;p=n;trail.add(p[0]*d.g+p[1])}}
+ return `<div class="board" style="grid-template-columns:repeat(${d.g},1fr)">${Array.from({length:d.g*d.g},(_,i)=>{
+   const r=Math.floor(i/d.g),c=i%d.g,isGoal=r===d.goal[0]&&c===d.goal[1],isBot=G.robotPos&&r===G.robotPos[0]&&c===G.robotPos[1];
+   return `<div class="sq${obs.has(i)?" obs":""}${isGoal?" goal":""}${trail.has(i)?" path":""}${hint.has(i)?" hintcell":""}">
+   ${isBot?`<span class="robot">🤖</span>`:isGoal?"⭐":obs.has(i)?"🪨":(r===d.start[0]&&c===d.start[1]?"🏁":"")}</div>`}).join("")}</div>
+ <p class="center muted small" style="font-weight:800;margin-top:12px">🤖 robot &nbsp;·&nbsp; ⭐ star &nbsp;·&nbsp; 🪨 rock — the robot cannot walk through rocks. You may use up to ${d.maxSteps} arrows.</p>
+ <h3 style="font-weight:900;margin:16px 0 8px">My arrow code <span class="muted small">(${G.code.length} / ${d.maxSteps})</span></h3>
+ <div class="codestrip">${G.code.length?G.code.map((s,i)=>`<span class="step${i===G.robotStep?" now":""}"><small>${i+1}</small>${DIRS[s][2]}</span>`).join(""):`<span class="muted" style="font-weight:800">Tap the blue arrows below to build your code…</span>`}</div>
+ <div class="dirpad"><span></span><button onclick="addStep('UP')" aria-label="Add up">⬆</button><span></span>
+ <button onclick="addStep('LEFT')" aria-label="Add left">⬅</button><button style="background:var(--mint);font-size:22px" onclick="runRobot()">▶</button><button onclick="addStep('RIGHT')" aria-label="Add right">➡</button>
+ <span></span><button onclick="addStep('DOWN')" aria-label="Add down">⬇</button><span></span></div>
+ <div class="actions" style="margin-top:6px"><button class="btn green" onclick="runRobot()">▶ Run my code</button>
+ <button class="btn ghost" onclick="G.code.pop();resetRobot();render()">⌫ Undo arrow</button>
+ <button class="btn ghost" onclick="G.code=[];resetRobot();render()">🧽 Clear code</button></div>`},
+COLOR_SYMBOL_CODE(d){
+ return keybox("Colour and symbol key",d.key.map(k=>`<span class="keyitem">${swatch(k.color)}<span class="eq">=</span><span style="font-size:26px">${lineGlyph(k.sym)}</span></span>`).join(""))
+ +d.grid.map((row,i)=>`<div class="row">${row.map((c,j)=>{const k=i+"_"+j;
+   return `<div class="cell"><span class="block" style="background:${edu(c).c}" title="${edu(c).label}"></span>${slotBtn(k,esc(lineGlyph(G.answers[k])))}</div>`}).join("")}</div>`).join("")
+ +palette("Tap a box, then tap its symbol",d.tools.map(t=>`<button class="tool" style="font-size:28px" title="${(LINES.find(x=>x[0]===t)||[])[2]}" onclick="pickTool('${t}')">${lineGlyph(t)}</button>`).join(""))},
+NUMBER_BONDS(d){
+ const node=(x,y,v,c)=>`<span class="bnode" style="left:${x}%;top:${y}%;background:${edu(c).c};color:${edu(c).t}">${v}</span>`;
+ return `<div class="cards">${d.bonds.map((b,i)=>{
+  const inp=(x,y)=>numInput("b"+i,"Missing number").replace('class="numin',`style="left:${x}%;top:${y}%" class="numin`);
+  return `<div class="qcard"><div class="qn">BOND ${i+1}</div><div class="bond">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="50" y1="26" x2="24" y2="74" stroke="#CBD5E1" stroke-width="3"/><line x1="50" y1="26" x2="76" y2="74" stroke="#CBD5E1" stroke-width="3"/></svg>
+  ${b.missing==="top"?inp(50,24):node(50,24,b.total,b.color)}
+  ${b.missing==="left"?inp(24,76):node(24,76,b.left,"cyan")}
+  ${b.missing==="right"?inp(76,76):node(76,76,b.right,"cyan")}
+  </div><p class="muted small" style="font-weight:800;margin:0">${b.missing==="top"?"?":b.total} = ${b.missing==="left"?"?":b.left} + ${b.missing==="right"?"?":b.right}</p></div>`}).join("")}</div>`},
+SHAPE_COLOR_MARK(d){return gridScreen(d,"marker")},
+SHAPE_COLOR_RECOG(d){return gridScreen(d,"shape")},
+OBJECT_COUNT(d){
+ return `<div class="cards">${d.panels.map((p,i)=>`<div class="qcard"><div class="qn">BOX ${i+1} · ${p.label.toUpperCase()}</div>
+ <div class="objbox">${p.pts.map((q,j)=>`<button class="obj${G.counted.has(i+"_"+j)?" counted":""}" style="left:${q[0]*100}%;top:${q[1]*100}%"
+  aria-label="${p.label}" onclick="G.counted.has('${i}_${j}')?G.counted.delete('${i}_${j}'):G.counted.add('${i}_${j}');sTap();render()">${p.emoji}</button>`).join("")}</div>
+ <b>How many ${p.label.toLowerCase()}?</b> ${numInput("p"+i,p.label)}</div>`).join("")}</div>`},
+FRACTIONS(d){
+ return `<div class="cards">${d.items.map((it,i)=>{
+  let c=0;for(let j=0;j<it.den;j++)if(G.answers["f"+i+"_"+j])c++;
+  return `<div class="qcard${G.checked?(G.wrong.includes("f"+i)?" bad":" ok"):""}"><div class="qn">SHAPE ${i+1}</div>
+  <div style="margin:8px 0"><span class="frac"><span>${it.num}</span><i></i><span>${it.den}</span></span>
+  <span class="muted" style="font-weight:800"> colour ${it.num} of ${it.den} parts</span></div>
+  ${fractionSvg(it,i)}<p class="muted small" style="font-weight:900;margin:8px 0 0">${c} part${c===1?"":"s"} coloured</p></div>`}).join("")}</div>`},
+NUMBER_COLOR_CODE(d){
+ return keybox("Number and colour key",d.key.map(k=>`<span class="keyitem"><b>${k.num}</b><span class="eq">=</span>${swatch(k.color)}<span class="small">${edu(k.color).label}</span></span>`).join(""))
+ +d.grid.map((row,i)=>`<div class="row">${row.map((n,j)=>{const k=i+"_"+j,c=G.answers[k];
+   return `<button class="ccircle${cls(k)}" style="${c?`background:${edu(c).c};color:${edu(c).t};border-color:rgba(15,23,42,.2)`:""}"
+   aria-label="Circle number ${n}" onclick="paintCell('${k}')">${n}</button>`}).join("")}</div>`).join("")
+ +`<div class="palette"><p class="pt">🎨 Pick a paint pot, then tap the circles</p><div class="tools">
+   ${d.key.map(k=>`<button class="tool${G.tool===k.color?" sel":""}" style="background:${edu(k.color).c};color:${edu(k.color).t}" onclick="G.tool='${k.color}';sTap();render()">${k.num}</button>`).join("")}
+   <button class="tool${G.tool==="erase"?" sel":""}" title="Eraser" onclick="G.tool='erase';render()">🧽</button></div></div>`},
+FINGER_TRACING(d){
+ return `<div class="cards">${d.tasks.map((t,i)=>{
+  const s=traceScore(t,G.trace[i]||[]);
+  return `<div class="tracewrap${G.checked?(G.wrong.includes("t"+i)?" bad":" ok"):""}">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+  <b>${i+1}. ${t.title}</b><span class="badge" style="background:#D1FAE5">${t.cat}</span></div>
+  <canvas class="trace" id="trace${i}" width="600" height="600" aria-label="Trace the ${t.title}"></canvas>
+  <div class="bar" style="height:12px"><i id="tracebar${i}" style="width:${Math.round(s.cover*100)}%"></i></div>
+  <p class="muted small" style="font-weight:800;margin:8px 0 0"><span id="tracepct${i}">${Math.round(s.cover*100)}% traced</span> · 🟢 start · 🔴 finish</p>
+  <button class="btn ghost" style="min-height:46px;padding:9px 16px;margin-top:8px" onclick="G.trace[${i}]=[];G.checked=false;G.wrong=[];render()">🧽 Clear this one</button></div>`}).join("")}</div>`}};
+function gridScreen(d,word){
+ const isLine=d.kind==="line";
+ const toolHtml=m=>isLine?`<span style="font-size:30px;line-height:1">${lineGlyph(m)}</span>`
+   :`<span style="display:block;width:40px;height:40px;position:relative">${geoSvg(m)}</span>`;
+ return keybox(isLine?"Marker key — other colours stay empty":"Shape key — other colours stay empty",
+   d.rules.map(r=>`<span class="keyitem"><span style="display:inline-block;width:30px;height:30px;border-radius:50%;background:${edu(r.color).c};border:2px solid rgba(15,23,42,.15)"></span><span class="eq">=</span>${toolHtml(r.mark)}</span>`).join(""))
+ +`<div class="dotgrid" style="grid-template-columns:repeat(${d.cols},1fr)">${d.grid.map((c,i)=>{const k="g"+i,m=G.answers[k];
+   return `<button class="gdot${cls(k)}" aria-label="${edu(c).label} dot" onclick="paintCell('${k}')">
+   <span class="d" style="background:${edu(c).c}">${m&&isLine?esc(lineGlyph(m)):""}</span>${m&&!isLine?geoSvg(m):""}</button>`}).join("")}</div>`
+ +`<div class="palette"><p class="pt">Pick a ${word} tool, then stamp every matching dot</p><div class="tools">
+   ${d.rules.map(r=>`<button class="tool${G.tool===r.mark?" sel":""}" style="border-bottom:8px solid ${edu(r.color).c}" onclick="G.tool='${r.mark}';sTap();render()">${toolHtml(r.mark)}<small>${edu(r.color).label}</small></button>`).join("")}
+   <button class="tool${G.tool==="erase"?" sel":""}" title="Eraser" onclick="G.tool='erase';render()">🧽<small>Erase</small></button></div></div>`}
+function paintCell(k){
+ if(!G.tool){G.msg="🎨 Pick a tool from the tray at the bottom first, then tap the dots.";G.msgKind="info";render();return}
+ if(G.tool==="erase")delete G.answers[k];
+ else if(G.answers[k]===G.tool)delete G.answers[k];
+ else G.answers[k]=G.tool;
+ G.checked=false;G.wrong=[];sTap();render()}
+function fractionSvg(it,i){
+ const fill=j=>G.answers["f"+i+"_"+j]?edu(it.color).c:"#FFFFFF";
+ const at=j=>`class="part" fill="${fill(j)}" stroke="#0F172A" stroke-width="3" onclick="togglePart(${i},${j})"`;
+ if(it.shape==="circle"){
+  const parts=Array.from({length:it.den},(_,j)=>{
+   if(it.den===2)return `<path ${at(j)} d="M100,8 A92,92 0 0 ${j?0:1} 100,192 Z"/>`;
+   const a0=-Math.PI/2+2*Math.PI*j/it.den,a1=-Math.PI/2+2*Math.PI*(j+1)/it.den;
+   const p=a=>[+(100+92*Math.cos(a)).toFixed(1),+(100+92*Math.sin(a)).toFixed(1)],s=p(a0),e=p(a1);
+   return `<path ${at(j)} d="M100,100 L${s[0]},${s[1]} A92,92 0 0 1 ${e[0]},${e[1]} Z"/>`}).join("");
+  return `<svg viewBox="0 0 200 200" style="width:min(220px,100%);display:block;margin:auto" role="group" aria-label="Circle in ${it.den} equal parts">${parts}</svg>`}
+ if(it.shape==="grid"){
+  const dims={4:[2,2],6:[3,2],8:[4,2],9:[3,3],12:[4,3]}[it.den]||[it.den,1],cols=dims[0],rows=dims[1],w=184/cols,h=150/rows;
+  return `<svg viewBox="0 0 200 166" style="width:min(230px,100%);display:block;margin:auto" role="group" aria-label="Grid of ${it.den} equal parts">${Array.from({length:it.den},(_,j)=>
+   `<rect ${at(j)} x="${8+(j%cols)*w}" y="${8+Math.floor(j/cols)*h}" width="${w}" height="${h}" rx="4"/>`).join("")}</svg>`}
+ const w=184/it.den;
+ return `<svg viewBox="0 0 200 130" style="width:min(230px,100%);display:block;margin:auto" role="group" aria-label="Bar in ${it.den} equal parts">${Array.from({length:it.den},(_,j)=>
+  `<rect ${at(j)} x="${8+j*w}" y="14" width="${w}" height="102" rx="5"/>`).join("")}</svg>`}
+function togglePart(i,j){const k="f"+i+"_"+j;G.answers[k]=!G.answers[k];if(!G.answers[k])delete G.answers[k];
+ G.checked=false;G.wrong=[];sTap();render()}
+function addStep(s){
+ if(G.code.length>=G.data.maxSteps){G.msg="That is all "+G.data.maxSteps+" arrows! Undo one, or press Run to see where the robot ends up.";G.msgKind="info";render();return}
+ G.code.push(s);G.checked=false;G.wrong=[];resetRobot();sTap();render()}
+function resetRobot(){G.robotPos=G.data.start.slice();G.robotStep=-1;G.running=false}
+function runRobot(){
+ const d=G.data,obs=new Set(d.obstacles.map(o=>o[0]*d.g+o[1]));
+ resetRobot();
+ if(!G.code.length){G.msg="Add some arrows first, then press Run!";G.msgKind="info";render();return}
+ G.running=true;G.msg=null;render();let i=0;
+ const tick=()=>{
+  if(!G||G.act.id!=="ROBOT_GRID"||!G.running)return;
+  if(i>=G.code.length){G.running=false;
+   const at=G.robotPos[0]===d.goal[0]&&G.robotPos[1]===d.goal[1];
+   G.msg=at?"⭐ The robot is standing on the star! Now press Check my answers.":"The robot stopped here. Is that the star? Change the code and run it again.";
+   G.msgKind=at?"good":"info";at?sGood():sTap();render();return}
+  const v={UP:[-1,0],DOWN:[1,0],LEFT:[0,-1],RIGHT:[0,1]}[G.code[i]];
+  const nr=G.robotPos[0]+v[0],nc=G.robotPos[1]+v[1];G.robotStep=i;
+  if(nr<0||nc<0||nr>=d.g||nc>=d.g||obs.has(nr*d.g+nc)){G.running=false;
+   G.msg=nr<0||nc<0||nr>=d.g||nc>=d.g?"Oops — step "+(i+1)+" walks the robot off the board!":"Bonk! Step "+(i+1)+" bumps into a rock 🪨.";
+   G.msgKind="err";sBad();render();return}
+  G.robotPos=[nr,nc];beep([520+i*30],.1);i++;render();setTimeout(tick,420)};
+ setTimeout(tick,300)}
+function drawTrace(cv,t,user){
+ const x=cv.getContext("2d"),S=cv.width;x.clearRect(0,0,S,S);
+ x.strokeStyle="#EEF2F7";x.lineWidth=2;
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(S*i/5,0);x.lineTo(S*i/5,S);x.stroke();x.beginPath();x.moveTo(0,S*i/5);x.lineTo(S,S*i/5);x.stroke()}
+ x.lineCap="round";x.lineJoin="round";
+ x.setLineDash([2,16]);x.strokeStyle="#94A3B8";x.lineWidth=9;
+ t.strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*S,p[1]*S):x.moveTo(p[0]*S,p[1]*S));x.stroke()});
+ x.setLineDash([]);
+ const first=t.strokes[0][0],lastS=t.strokes[t.strokes.length-1],last=lastS[lastS.length-1];
+ [[first,"#10B981","S"],[last,"#F43F5E","F"]].forEach(([p,c,lab])=>{
+  x.fillStyle=c;x.beginPath();x.arc(p[0]*S,p[1]*S,19,0,7);x.fill();
+  x.fillStyle="#fff";x.font="900 20px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(lab,p[0]*S,p[1]*S+1)});
+ if(user.length>1){x.strokeStyle="#2563EB";x.lineWidth=13;x.globalAlpha=.88;
+  let pen=false;x.beginPath();
+  user.forEach(p=>{if(p===null){pen=false;return}pen?x.lineTo(p[0]*S,p[1]*S):x.moveTo(p[0]*S,p[1]*S);pen=true});
+  x.stroke();x.globalAlpha=1}}
+function bindCanvases(){
+ G.data.tasks.forEach((t,i)=>{
+  const cv=document.getElementById("trace"+i);if(!cv)return;
+  drawTrace(cv,t,G.trace[i]);let down=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  const add=e=>{const p=pos(e),arr=G.trace[i],last=arr[arr.length-1];
+   if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<.008)return;
+   arr.push(p);drawTrace(cv,t,arr);
+   const s=traceScore(t,arr.filter(Boolean)),bar=document.getElementById("tracebar"+i),pct=document.getElementById("tracepct"+i);
+   if(bar)bar.style.width=Math.round(s.cover*100)+"%";
+   if(pct)pct.textContent=Math.round(s.cover*100)+"% traced"+(s.ok?" ✓ lovely!":"")};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();down=true;cv.setPointerCapture(e.pointerId);
+   if(G.trace[i].length)G.trace[i].push(null);G.checked=false;add(e)});
+  cv.addEventListener("pointermove",e=>{if(down){e.preventDefault();add(e)}});
+  const end=()=>{down=false};
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end)})}
+(function(){const tick=()=>{const d=new Date(),c=document.getElementById("clock");
+ if(c)c.textContent=(d.getHours()%12||12)+":"+String(d.getMinutes()).padStart(2,"0")};
+ tick();setInterval(tick,10000)})();
+render();
+</script>
 </body>
 </html>
