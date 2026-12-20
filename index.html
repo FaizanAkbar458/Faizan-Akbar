@@ -835,7 +835,7 @@ const completedCount=(p,id)=>(p.completedLevels[id]||[]).length;
 const totalCompletedLevels=p=>ACTIVITIES.reduce((s,a)=>s+Math.min(10,completedCount(p,a.id)),0);
 const totalCompletedActivities=p=>ACTIVITIES.filter(a=>completedCount(p,a.id)>=10).length;
 const isAll130Completed=p=>totalCompletedLevels(p)>=130;
-const isLevelUnlocked=(p,id,level)=>level<=(p.unlockedUpTo[id]||1)||(p.completedLevels[id]||[]).includes(level);
+const isLevelUnlocked=(p,id,level)=>true; /* Faizan asked for every level open so he can look through the whole app */
 function currentLevelFor(p,id){
  for(let l=1;l<=10;l++)if(!(p.completedLevels[id]||[]).includes(l)&&l<=(p.unlockedUpTo[id]||1))return l;
  return Math.min(10,Math.max(1,p.unlockedUpTo[id]||1));
